@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlopeNode &middot; Remote Dashboard</title>
+<style>
+  :root{
+    --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0;
+    --text:#064e3b; --muted:#047857; --green:#10b981; --yellow:#f59e0b; --red:#ef4444;
+    --accent:var(--green); --shadow:0 4px 20px -2px rgba(16, 185, 129, 0.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+       background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%);min-height:100vh;padding:20px}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+         margin-bottom:20px;background:var(--card);padding:16px 22px;border-radius:16px;
+         box-shadow:var(--shadow);border:1px solid var(--border)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;
+        background:linear-gradient(135deg,#059669,#34d399);color:#fff}
+  h1{margin:0;font-size:1.35rem;color:#064e3b;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:.8rem;margin-top:3px;font-weight:500}
+  .pill{padding:6px 14px;border-radius:999px;font-weight:700;font-size:.78rem;letter-spacing:.4px;border:1px solid transparent}
+  .pill.NORMAL{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+  .pill.WARNING{background:#fef3c7;color:#92400e;border-color:#fde68a}
+  .pill.DANGER,.pill.FAULT{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+  .pill.OFFLINE{background:#f1f5f9;color:#64748b;border-color:#cbd5e1}
+  #banner{display:none;margin-bottom:18px;padding:14px 18px;border-radius:14px;font-weight:600;
+          font-size:.9rem;border:1px solid;box-shadow:var(--shadow)}
+  #banner.warn{display:block;background:#fef3c7;color:#92400e;border-color:#fde68a}
+  #banner.bad{display:block;background:#fee2e2;color:#991b1b;border-color:#fecaca}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 14px;font-size:.75rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+  .c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  @media(max-width:860px){.c4,.c6,.c8{grid-column:span 12}}
+  .gaugebox{position:relative;max-width:240px;margin:0 auto}
+  .gaugebox svg{width:100%;display:block}
+  .gcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6px}
+  .gval{font-size:2.4rem;font-weight:800;line-height:1;color:#064e3b}
+  .gval small{font-size:1rem;font-weight:600;color:var(--muted)}
+  .glevel{margin-top:6px;font-size:.85rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+  .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:.86rem;color:var(--muted)}
+  .kv:last-child{border-bottom:0}.kv b{color:var(--text);font-weight:600}
+  .axis{display:grid;grid-template-columns:22px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-size:.8rem;color:var(--muted)}
+  .axbar{height:8px;border-radius:4px;background:#e2e8f0;position:relative;overflow:hidden}
+  .axbar i{position:absolute;top:0;bottom:0;background:#0ea5e9;border-radius:4px}
+  .axbar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(0,0,0,.15)}
+  .axis b{color:var(--text);text-align:right;font-weight:600}
+  .level{max-width:190px;margin:0 auto}.level svg{width:100%;display:block}
+  .tiltbig{text-align:center;margin-top:8px;font-weight:700}
+  .tiltbig small{display:block;color:var(--muted);font-weight:500;font-size:.75rem}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;margin:24px 0 10px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">&#127793;</div>
+      <div><h1>SlopeNode &middot; Remote</h1>
+        <div class="sub"><span id="uptime">--</span> &middot; RSSI <span id="rssi">--</span> dBm &middot; Mode: <span id="modeStatus">--</span></div></div>
+    </div>
+    <div id="statusPill" class="pill OFFLINE">CONNECTING</div>
+  </header>
+
+  <div id="banner"></div>
+
+  <div class="grid">
+    <div class="card c4">
+      <h3>Soil moisture</h3>
+      <div class="gaugebox">
+        <svg viewBox="0 0 200 200">
+          <g transform="rotate(135 100 100)" fill="none" stroke-width="15">
+            <circle id="zG" cx="100" cy="100" r="80" stroke="#10b981" opacity=".22"/>
+            <circle id="zY" cx="100" cy="100" r="80" stroke="#f59e0b" opacity=".22"/>
+            <circle id="zR" cx="100" cy="100" r="80" stroke="#ef4444" opacity=".22"/>
+            <circle id="gv" cx="100" cy="100" r="80" stroke="#10b981" stroke-linecap="round" style="transition:stroke-dasharray .6s ease,stroke .3s"/>
+          </g>
+        </svg>
+        <div class="gcenter"><div class="gval"><span id="mVal">--</span><small> %</small></div><div class="glevel" id="mLevel">--</div></div>
+      </div>
+      <div class="kv" style="margin-top:12px">Raw ADC<b id="rawVal">--</b></div>
+      <div class="kv">Calibration<b><span id="dryCal">--</span> / <span id="wetCal">--</span></b></div>
+    </div>
+
+    <div class="card c4">
+      <h3>Tilt &middot; Spirit Level</h3>
+      <div class="level" style="margin:10px auto">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
+          <circle cx="100" cy="100" r="60" fill="none" stroke="#f59e0b" stroke-dasharray="5 5" opacity=".7"/>
+          <circle cx="100" cy="100" r="30" fill="none" stroke="#cbd5e1"/>
+          <line x1="10" y1="100" x2="190" y2="100" stroke="#cbd5e1"/>
+          <line x1="100" y1="10" x2="100" y2="190" stroke="#cbd5e1"/>
+          <circle id="bubble" cx="100" cy="100" r="13" fill="#10b981" style="transition:cx .4s,cy .4s,fill .3s"/>
+        </svg>
+      </div>
+      <div class="tiltbig"><span id="tilt">--</span>&deg;<small id="tiltTxt">--</small></div>
+    </div>
+
+    <div class="card c4">
+      <h3>Motion Sensor (MPU)</h3>
+      <div class="axis"><span>X</span><div class="axbar"><i id="bx"></i></div><b id="accX">--</b></div>
+      <div class="axis"><span>Y</span><div class="axbar"><i id="by"></i></div><b id="accY">--</b></div>
+      <div class="axis"><span>Z</span><div class="axbar"><i id="bz"></i></div><b id="accZ">--</b></div>
+      <div class="kv" style="margin-top:10px">Pitch / Roll<b><span id="pitch">--</span>&deg; / <span id="roll">--</span>&deg;</b></div>
+      <div class="kv">Gyro (X,Y,Z)<b><span id="gyroX">--</span>, <span id="gyroY">--</span>, <span id="gyroZ">--</span> &deg;/s</b></div>
+      <div class="kv">Temperature<b><span id="temp">--</span> &deg;C</b></div>
+    </div>
+
+    <div class="card c12">
+      <h3>Sync status</h3>
+      <div class="kv">Last successful fetch<b id="lastSync">--</b></div>
+      <div class="kv">Data source<b id="dataSource">GitHub raw</b></div>
+      <div class="kv">Notes<b id="noteMsg">Waiting for first fetch...</b></div>
+    </div>
+  </div>
+
+  <footer>SlopeNode Remote &middot; ESP32 &rarr; GitHub &rarr; GitHub Pages</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const C = 2 * Math.PI * 80, ARC = 0.75 * C;
+let cfg = { warn: 70, danger: 85, tilt: 30 };
+let failCount = 0, firstLoad = true;
+let pollMs = 15000, pollTimer = null;
+
+const DATA_URL = 'https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME/main/data.json';
+
+function setArc(el, from, to) {
+  const len = Math.max(ARC * (to - from) / 100, 0.01);
+  el.style.strokeDasharray = len + ' ' + C;
+  el.style.strokeDashoffset = -(ARC * from / 100);
+}
+function statusColor(s) {
+  return s === 'DANGER' || s === 'FAULT' ? 'var(--red)' : s === 'WARNING' ? 'var(--yellow)' : 'var(--green)';
+}
+function zones() {
+  setArc($('zG'), 0, cfg.warn);
+  setArc($('zY'), cfg.warn, cfg.danger);
+  setArc($('zR'), cfg.danger, 100);
+}
+function fmtUptime(s) {
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return 'up ' + (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
+}
+function setBars(id, v) {
+  const w = Math.min(Math.abs(v) / 20, 1) * 50, el = $(id);
+  el.style.width = w + '%';
+  el.style.left = v >= 0 ? '50%' : (50 - w) + '%';
+}
+function banner(d) {
+  const b = $('banner'); let t = '', cls = '';
+  if (d.fault) { t = 'Emergency: Soil sensor fault detected!'; cls = 'bad'; }
+  else if (d.status === 'DANGER') { t = 'Critical: Soil moisture is critically high (' + d.moisture.toFixed(1) + '%).'; cls = 'bad'; }
+  else if (d.tiltAlert) { t = 'Warning: Device tilt exceeds ' + (d.tilt || 0).toFixed(0) + '\u00B0.'; cls = 'warn'; }
+  else if (d.status === 'WARNING') { t = 'Caution: Soil moisture elevated (' + d.moisture.toFixed(1) + '%).'; cls = 'warn'; }
+  else if (d.mpuOk === false) { t = 'Notice: Motion sensor offline.'; cls = 'warn'; }
+  b.className = cls; b.textContent = t;
+}
+function render(d) {
+  cfg.warn = d.warn || 70;
+  cfg.danger = d.danger || 85;
+  zones();
+  const col = statusColor(d.status || 'NORMAL');
+  document.documentElement.style.setProperty('--accent', col);
+  const m = Number(d.moisture || 0);
+  $('mVal').textContent = m.toFixed(1);
+  $('mLevel').textContent = d.level || '--';
+  const gv = $('gv'); setArc(gv, 0, m); gv.style.stroke = col;
+  $('rawVal').textContent = d.raw != null ? d.raw : '--';
+  $('dryCal').textContent = d.dryCal != null ? d.dryCal : '--';
+  $('wetCal').textContent = d.wetCal != null ? d.wetCal : '--';
+  $('uptime').textContent = d.uptime != null ? fmtUptime(d.uptime) : '--';
+  $('rssi').textContent = d.rssi != null ? d.rssi : '--';
+  $('modeStatus').textContent = d.isIdle ? 'Idle (Power Save)' : 'Active';
+
+  const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
+  $('accX').textContent = f(d.accX, 2);
+  $('accY').textContent = f(d.accY, 2);
+  $('accZ').textContent = f(d.accZ, 2);
+  $('pitch').textContent = f(d.pitch, 1);
+  $('roll').textContent  = f(d.roll, 1);
+  $('gyroX').textContent = f(d.gyroX, 1);
+  $('gyroY').textContent = f(d.gyroY, 1);
+  $('gyroZ').textContent = f(d.gyroZ, 1);
+  $('temp').textContent  = f(d.temp, 1);
+  $('tilt').textContent  = f(d.tilt, 0);
+  setBars('bx', d.accX || 0); setBars('by', d.accY || 0); setBars('bz', d.accZ || 0);
+
+  const s = 80 / 45, bub = $('bubble');
+  if (d.mpuOk) {
+    let dx = (d.roll || 0) * s, dy = (d.pitch || 0) * s;
+    const r = Math.hypot(dx, dy), lim = 75;
+    if (r > lim) { dx *= lim / r; dy *= lim / r; }
+    bub.setAttribute('cx', 100 + dx);
+    bub.setAttribute('cy', 100 + dy);
+    bub.style.fill = d.tiltAlert ? 'var(--red)' : 'var(--green)';
+    $('tiltTxt').textContent = d.tiltAlert ? 'TILTED' : 'level';
+  } else {
+    bub.setAttribute('cx', 100); bub.setAttribute('cy', 100);
+    bub.style.fill = '#94a3b8';
+    $('tiltTxt').textContent = 'offline';
+  }
+
+  const p = $('statusPill');
+  p.className = 'pill ' + (d.status || 'OFFLINE');
+  p.textContent = d.status || 'OFFLINE';
+  banner(d);
+}
+async function fetchData() {
+  try {
+    const r = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if (!d || typeof d.moisture === 'undefined') throw new Error('empty');
+    render(d);
+    $('lastSync').textContent = new Date().toLocaleTimeString();
+    $('noteMsg').textContent = 'Data is refreshed from GitHub every 60s by the ESP32.';
+    failCount = 0;
+  } catch (e) {
+    if (++failCount >= 2) {
+      $('statusPill').className = 'pill OFFLINE';
+      $('statusPill').textContent = 'OFFLINE';
+      $('noteMsg').textContent = 'Could not fetch data.json. Check DATA_URL and that the ESP32 is pushing.';
+    }
+  } finally {
+    pollTimer = setTimeout(fetchData, pollMs);
+  }
+}
+zones();
+fetchData();
+</script>
+</body>
+</html>
