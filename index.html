@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SlopeNode v10 - Full Analysis</title>
+<title>SlopeNode v10 - Landslide Early Warning System</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root { --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0; --text:#064e3b; --muted:#047857; --green:#10b981; --red:#ef4444; --yellow:#f59e0b; --blue:#0ea5e9; }
@@ -41,27 +41,77 @@
   .toggle { display:flex; align-items:center; gap:10px; margin:15px 0; font-weight:600; font-size: .9rem; }
   input[type=checkbox] { width:20px; height:20px; }
   #statusPill { padding:6px 14px; border-radius:999px; font-weight:700; font-size:.78rem; background:#d1fae5; color:#065f46; }
-  
-  /* Battery Pill */
   #batteryPill { padding:6px 14px; border-radius:999px; font-weight:700; font-size:.78rem; background:#e0f2fe; color:#0369a1; display:flex; gap:5px; align-items:center; }
+
+  /* OFFLINE OVERLAY */
+  #offlineOverlay { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #offlineOverlay h2 { font-size: 2rem; color: var(--red); margin-bottom: 10px; }
+  #offlineOverlay p { font-size: 1.1rem; color: var(--text); margin-bottom: 20px; }
+  #offlineOverlay button { width: auto; padding: 12px 24px; font-size: 1rem; }
+
+  /* EVACUATION OVERLAY */
+  #evacOverlay { position: fixed; inset: 0; background: rgba(239, 68, 68, 0.95); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; }
+  #evacOverlay h1 { font-size: 3.5rem; margin: 0 0 20px 0; text-transform: uppercase; animation: pulse 1s infinite; }
+  #evacOverlay p { font-size: 1.5rem; max-width: 600px; line-height: 1.4; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+  /* Risk Meter */
+  .risk-bar { height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 10px; }
+  .risk-fill { height: 100%; width: 0%; transition: width 0.5s, background-color 0.5s; background: var(--green); }
 </style>
 </head>
 <body>
+
+<!-- OFFLINE OVERLAY -->
+<div id="offlineOverlay">
+  <h2>⚠️ Device Offline</h2>
+  <p id="offlineReason">Connection lost. Waiting for the ESP32 to send data...</p>
+  <button onclick="location.reload()">Refresh Page</button>
+</div>
+
+<!-- EVACUATION OVERLAY -->
+<div id="evacOverlay">
+  <h1>🚨 EVACUATE 🚨</h1>
+  <p id="evacReason">Landslide risk is critically high. Move away from the slope immediately!</p>
+</div>
+
 <div class="wrap">
   <header>
     <div style="display:flex; align-items:center; gap:14px;">
-      <div style="font-size:32px;">🌱</div>
+      <div style="font-size:32px;">⛰️</div>
       <div>
-        <h1>SlopeNode Full Telemetry</h1>
-        <div style="font-size:.8rem; color:var(--muted);">Updates every 30s · Motion & Soil Analysis</div>
+        <h1>SlopeNode Early Warning</h1>
+        <div style="font-size:.8rem; color:var(--muted);">Predictive Analysis · Updates every 30s</div>
       </div>
     </div>
-    <!-- NEW BATTERY PILL -->
     <div style="display:flex; gap:10px;">
       <div id="batteryPill">🔋 <span id="batPct">--%</span></div>
       <div id="statusPill">CONNECTING</div>
     </div>
   </header>
+
+  <!-- NEW: PREDICTIVE ANALYSIS ROW -->
+  <div class="grid" style="margin-bottom: 18px;">
+    <div class="card c12" style="background: #fffbeb; border-color: #fde68a;">
+      <h3 style="color: #92400e;">Predictive Risk Analysis (AI Engine)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div style="font-size:2.5rem; font-weight:800; color:var(--text); line-height: 1;">
+            <span id="riskScore">0</span><span style="font-size:1.2rem; color:var(--muted);">/100 Risk</span>
+          </div>
+          <div id="riskText" style="font-weight:600; font-size:1rem; color:var(--green); margin-top:5px;">Stable</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:.85rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Time to Critical Alert</div>
+          <div style="font-size:1.5rem; font-weight:800; color:var(--red);" id="etaText">Calculating...</div>
+          <div style="font-size:.75rem; color:var(--muted);" id="etaReason">Based on current trends</div>
+        </div>
+      </div>
+      <div class="risk-bar">
+        <div class="risk-fill" id="riskBar"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="grid">
     <!-- Moisture Chart -->
@@ -126,6 +176,7 @@
       <div class="kv" style="margin-top:10px">Pitch / Roll<b><span id="pitch">--</span>&deg; / <span id="roll">--</span>&deg;</b></div>
       <div class="kv">Gyro (X,Y,Z)<b><span id="gyroX">--</span>, <span id="gyroY">--</span>, <span id="gyroZ">--</span> &deg;/s</b></div>
       <div class="kv">Temperature<b><span id="temp">--</span> &deg;C</b></div>
+      <div class="kv">Vibration Level<b><span id="vibLevel">--</span> (Sudden Shifts)</b></div>
     </div>
   </div>
 </div>
@@ -138,17 +189,32 @@ const CMD_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/cmd.json`
 
 let chart;
 let currentSeq = 0;
+let lastFetchTime = Date.now();
+let lastKnownBattery = 100;
+let isOffline = false;
+
+// Variables for Predictive Analysis
+let prevMoisture = null;
+let prevTilt = null;
+let prevTime = null;
+let evacActive = false;
+
+// OFFLINE WATCHDOG
+setInterval(() => {
+  if (Date.now() - lastFetchTime > 90000 && !isOffline) {
+    isOffline = true;
+    document.getElementById('offlineOverlay').style.display = 'flex';
+    document.getElementById('offlineReason').textContent = lastKnownBattery <= 2 
+      ? "Battery reached 0%. Device shut down." 
+      : "No data received for 90 seconds. Check power or WiFi.";
+  }
+}, 10000);
 
 function initChart() {
   const ctx = document.getElementById('liveChart').getContext('2d');
   chart = new Chart(ctx, {
     type: 'line',
-    data: {
-      labels: [],
-      datasets: [{
-        label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, pointRadius: 0
-      }]
-    },
+    data: { labels: [], datasets: [{ label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, pointRadius: 0 }] },
     options: { responsive: true, animation: false, scales: { y: { min: 0, max: 100, grid: { color: '#e2e8f0' } }, x: { display: false } }, plugins: { legend: { display: false } } }
   });
 }
@@ -158,31 +224,143 @@ function setBars(id, v) {
   el.style.width = w + '%'; el.style.left = v >= 0 ? '50%' : (50 - w) + '%';
 }
 
+// ==========================================
+// NEW: PREDICTIVE ANALYSIS & RISK ENGINE
+// ==========================================
+function runPredictiveAnalysis(d) {
+  const now = Date.now();
+  let risk = 0;
+  let riskReasons = [];
+  
+  // 1. Calculate Vibration (Accel magnitude deviation from gravity 9.8)
+  const accelMag = Math.sqrt((d.accX||0)**2 + (d.accY||0)**2 + (d.accZ||0)**2);
+  const vibration = Math.abs(accelMag - 9.8); 
+  document.getElementById('vibLevel').textContent = vibration.toFixed(2) + ' m/s²';
+  
+  if (vibration > 2.0) {
+    risk += 25;
+    riskReasons.push("Sudden physical shaking detected");
+  } else if (vibration > 0.8) {
+    risk += 10;
+  }
+
+  // 2. Moisture Risk
+  if (d.moisture > 80) {
+    risk += 30;
+    riskReasons.push("Soil is saturated (rain)");
+  } else if (d.moisture > 65) {
+    risk += 15;
+  }
+
+  // 3. Tilt Risk
+  if (d.tilt > 15) {
+    risk += 35;
+    riskReasons.push("Dangerous slope angle");
+  } else if (d.tilt > 8) {
+    risk += 15;
+  }
+
+  // 4. Rate of Change (Sudden Frequency)
+  if (prevMoisture !== null && prevTilt !== null && prevTime !== null) {
+    const timeDiffSec = (now - prevTime) / 1000;
+    // Only calculate if more than 5 seconds passed to avoid noise
+    if (timeDiffSec > 5) {
+      const moistureRate = (d.moisture - prevMoisture) / timeDiffSec; // % per sec
+      const tiltRate = (d.tilt - prevTilt) / timeDiffSec; // deg per sec
+      
+      let etaSecs = Infinity;
+      let etaReason = "Stable";
+
+      // Predict Moisture Alert (Reaching 85%)
+      if (moistureRate > 0.005) { // Rising fast (heavy rain)
+        const timeToWet = (85 - d.moisture) / moistureRate;
+        if (timeToWet < etaSecs) { etaSecs = timeToWet; etaReason = "Heavy rain / rapid soil wetting"; }
+        risk += 10;
+      }
+
+      // Predict Tilt Alert (Reaching 12 degrees)
+      if (tiltRate > 0.002) { // Tilting fast
+        const timeToTilt = (12 - d.tilt) / tiltRate;
+        if (timeToTilt < etaSecs) { etaSecs = timeToTilt; etaReason = "Ground slipping rapidly"; }
+        risk += 15;
+      }
+
+      // Update ETA UI
+      const etaText = document.getElementById('etaText');
+      if (etaSecs !== Infinity && etaSecs > 0) {
+        if (etaSecs < 60) etaText.textContent = `${Math.round(etaSecs)} Seconds`;
+        else if (etaSecs < 3600) etaText.textContent = `${Math.round(etaSecs/60)} Minutes`;
+        else etaText.textContent = `> 1 Hour`;
+        document.getElementById('etaReason').textContent = etaReason;
+      } else {
+        etaText.textContent = "Safe";
+        document.getElementById('etaReason').textContent = "No immediate threat";
+      }
+    }
+  }
+
+  // Update previous states
+  prevMoisture = d.moisture;
+  prevTilt = d.tilt;
+  prevTime = now;
+
+  // Cap risk at 100
+  risk = Math.min(100, Math.round(risk));
+
+  // Update UI
+  document.getElementById('riskScore').textContent = risk;
+  const rBar = document.getElementById('riskBar');
+  rBar.style.width = risk + '%';
+  
+  const riskText = document.getElementById('riskText');
+  if (risk >= 75) {
+    rBar.style.backgroundColor = 'var(--red)';
+    riskText.style.color = 'var(--red)';
+    riskText.textContent = riskReasons.length > 0 ? riskReasons.join(" + ") : "CRITICAL LANDSLIDE RISK";
+    if (!evacActive) {
+      evacActive = true;
+      document.getElementById('evacOverlay').style.display = 'flex';
+    }
+  } else if (risk >= 40) {
+    rBar.style.backgroundColor = 'var(--yellow)';
+    riskText.style.color = 'var(--yellow)';
+    riskText.textContent = "Warning: Ground is unstable";
+    if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
+  } else {
+    rBar.style.backgroundColor = 'var(--green)';
+    riskText.style.color = 'var(--green)';
+    riskText.textContent = "Stable & Safe";
+    if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
+  }
+}
+
 async function fetchData() {
   try {
     const r = await fetch(DATA_URL + '?t=' + Date.now());
     if (!r.ok) throw new Error('Data not ready');
     const d = await r.json();
     
-    // NEW: Update Battery Icon
-    const bat = d.battery !== undefined ? d.battery.toFixed(0) : 100;
-    document.getElementById('batPct').textContent = bat + '%';
-    const batPill = document.getElementById('batteryPill');
-    batPill.style.color = bat < 20 ? 'var(--red)' : '#0369a1';
+    // Reset offline state
+    lastFetchTime = Date.now(); 
+    if (isOffline) {
+      isOffline = false;
+      document.getElementById('offlineOverlay').style.display = 'none';
+    }
 
-    // Moisture Analysis
+    // Battery Update
+    lastKnownBattery = d.battery !== undefined ? d.battery : 100;
+    document.getElementById('batPct').textContent = lastKnownBattery.toFixed(0) + '%';
+    document.getElementById('batteryPill').style.color = lastKnownBattery < 20 ? 'var(--red)' : '#0369a1';
+
+    // Base UI Updates
     document.getElementById('sMin').textContent = (d.minMoisture || 0).toFixed(1) + '%';
     document.getElementById('sAvg').textContent = (d.avgMoisture || 0).toFixed(1) + '%';
     document.getElementById('sMax').textContent = (d.maxMoisture || 0).toFixed(1) + '%';
     document.getElementById('sTrend').textContent = (d.trend || 'steady').toUpperCase();
-
-    // Inputs
+    
     if (document.activeElement !== document.getElementById('dryCal')) document.getElementById('dryCal').value = d.dryCal || 3200;
     if (document.activeElement !== document.getElementById('wetCal')) document.getElementById('wetCal').value = d.wetCal || 1300;
-    document.getElementById('statusPill').textContent = d.status;
-    document.getElementById('statusPill').style.background = d.status === 'NORMAL' ? '#d1fae5' : '#fee2e2';
-
-    // Motion / MPU Analysis
+    
     const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
     document.getElementById('accX').textContent = f(d.accX, 2);
     document.getElementById('accY').textContent = f(d.accY, 2);
@@ -194,22 +372,17 @@ async function fetchData() {
     document.getElementById('gyroZ').textContent = f(d.gyroZ, 1);
     document.getElementById('temp').textContent  = f(d.temp, 1);
     document.getElementById('tiltVal').textContent = f(d.tilt, 0);
-    
     setBars('bx', d.accX || 0); setBars('by', d.accY || 0); setBars('bz', d.accZ || 0);
 
-    // Spirit level bubble
+    // Spirit level
     const s = 80 / 45, bub = document.getElementById('bubble');
     if (d.mpuOk) {
       let dx = (d.roll || 0) * s, dy = (d.pitch || 0) * s;
       const r = Math.hypot(dx, dy), lim = 75;
       if (r > lim) { dx *= lim / r; dy *= lim / r; }
-      bub.setAttribute('cx', 100 + dx);
-      bub.setAttribute('cy', 100 + dy);
+      bub.setAttribute('cx', 100 + dx); bub.setAttribute('cy', 100 + dy);
       bub.style.fill = d.tiltAlert ? 'var(--red)' : 'var(--green)';
       document.getElementById('tiltTxt').textContent = d.tiltAlert ? 'TILTED' : 'level';
-    } else {
-      bub.setAttribute('cx', 100); bub.setAttribute('cy', 100);
-      bub.style.fill = '#94a3b8'; document.getElementById('tiltTxt').textContent = 'offline';
     }
 
     // Chart Update
@@ -218,11 +391,13 @@ async function fetchData() {
     if (chart.data.labels.length > 20) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
     chart.update();
 
+    // RUN PREDICTIVE ANALYSIS
+    runPredictiveAnalysis(d);
+
   } catch (e) {
     console.error(e);
-    document.getElementById('statusPill').textContent = 'OFFLINE';
   }
-  setTimeout(fetchData, 30000); // 30 Second Polling
+  setTimeout(fetchData, 30000); 
 }
 
 async function saveSettings() {
