@@ -109,7 +109,6 @@
   </div>
 
   <div class="grid">
-    <!-- NEW: MULTI-AXIS CHART -->
     <div class="card c8">
       <h3>Soil Moisture vs. Ground Tilt (Live)</h3>
       <canvas id="liveChart" height="120"></canvas>
@@ -160,7 +159,6 @@
       <div class="tiltbig"><span id="tiltVal">--</span>&deg;<small id="tiltTxt">--</small></div>
     </div>
 
-    <!-- NEW: ENHANCED MPU / VIBRATION -->
     <div class="card c8">
       <h3>Motion Sensor & Vibration (MPU)</h3>
       <div class="axis"><span>X</span><div class="axbar"><i id="bx"></i></div><b id="accX">--</b></div>
@@ -225,9 +223,6 @@ function setBars(id, v) {
   el.style.width = w + '%'; el.style.left = v >= 0 ? '50%' : (50 - w) + '%';
 }
 
-// ==========================================
-// ENHANCED AI PREDICTIVE ANALYSIS
-// ==========================================
 function runPredictiveAnalysis(d) {
   const now = Date.now();
   let risk = 0;
