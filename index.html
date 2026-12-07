@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SlopeNode</title>
+<title>SlopeNode - Global Analytics</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root { --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0; --text:#064e3b; --muted:#047857; --green:#10b981; --red:#ef4444; --yellow:#f59e0b; --blue:#0ea5e9; }
@@ -77,7 +77,6 @@
     </div>
   </header>
 
-  <!-- NEW: ENHANCED ANALYTICS ROW -->
   <div class="grid" style="margin-bottom: 18px;">
     <div class="card c12" style="background: #fffbeb; border-color: #fde68a;">
       <h3 style="color: #92400e; margin-top:0;">Predictive Risk & Weather Analysis</h3>
@@ -88,14 +87,10 @@
           </div>
           <div id="riskText" style="font-weight:600; font-size:1rem; color:var(--green); margin-top:5px;">Stable</div>
         </div>
-        
-        <!-- Weather / Rain Prediction -->
         <div style="border-left: 2px solid #fde68a; padding-left: 15px;">
           <div style="font-size:.85rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Weather Impact (VWC Rate)</div>
           <div style="font-size:1.2rem; font-weight:800; color:var(--blue);" id="rainPrediction">Analyzing...</div>
         </div>
-
-        <!-- ETA Alert -->
         <div style="text-align:right;">
           <div style="font-size:.85rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Time to Critical Alert</div>
           <div style="font-size:1.5rem; font-weight:800; color:var(--red);" id="etaText">Calculating...</div>
@@ -173,8 +168,8 @@
 </div>
 
 <script>
-const USER = "YOUR_USERNAME";
-const REPO = "YOUR_REPO_NAME";
+const USER = "Jibsreal";
+const REPO = "slopenode-data";
 const DATA_URL = `https://raw.githubusercontent.com/${USER}/${REPO}/main/data.json`;
 const CMD_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/cmd.json`;
 
@@ -184,7 +179,6 @@ let lastFetchTime = Date.now();
 let lastKnownBattery = 100;
 let isOffline = false;
 
-// Analytics Variables
 let prevMoisture = null;
 let prevTilt = null;
 let prevTime = null;
@@ -228,36 +222,28 @@ function runPredictiveAnalysis(d) {
   let risk = 0;
   let riskReasons = [];
   
-  // 1. Vibration Instability
   const accelMag = Math.sqrt((d.accX||0)**2 + (d.accY||0)**2 + (d.accZ||0)**2);
   const vibration = Math.abs(accelMag - 9.8); 
   document.getElementById('vibLevel').textContent = vibration.toFixed(2) + ' m/s²';
   
-  if (vibration > 2.0) {
-    risk += 25; riskReasons.push("Severe ground shaking");
-  } else if (vibration > 0.8) {
-    risk += 10; riskReasons.push("Micro-tremors detected");
-  }
+  if (vibration > 2.0) { risk += 25; riskReasons.push("Severe ground shaking"); }
+  else if (vibration > 0.8) { risk += 10; riskReasons.push("Micro-tremors detected"); }
 
-  // 2. Moisture Risk
   if (d.moisture > 80) { risk += 30; riskReasons.push("Soil saturated"); }
   else if (d.moisture > 65) { risk += 15; }
 
-  // 3. Tilt Risk
   if (d.tilt > 15) { risk += 35; riskReasons.push("Slope angle failing"); }
   else if (d.tilt > 8) { risk += 15; }
 
-  // 4. Rates of Change & Weather Prediction
   if (prevMoisture !== null && prevTilt !== null && prevTime !== null) {
     const timeDiffSec = (now - prevTime) / 1000;
     if (timeDiffSec > 5) {
-      const moistureRate = (d.moisture - prevMoisture) / timeDiffSec; // % per sec
-      const tiltRate = (d.tilt - prevTilt) / timeDiffSec; // deg per sec
+      const moistureRate = (d.moisture - prevMoisture) / timeDiffSec;
+      const tiltRate = (d.tilt - prevTilt) / timeDiffSec;
       
       let etaSecs = Infinity;
       let etaReason = "Stable";
 
-      // Weather Check (Rain)
       const rainPred = document.getElementById('rainPrediction');
       if (moistureRate > 0.01) {
         rainPred.textContent = "HEAVY RAIN DETECTED";
@@ -273,14 +259,12 @@ function runPredictiveAnalysis(d) {
         rainPred.style.color = "var(--green)";
       }
 
-      // Tilt Check (Slipping)
       if (tiltRate > 0.005) {
         const timeToTilt = (12 - d.tilt) / tiltRate;
         if (timeToTilt < etaSecs) { etaSecs = timeToTilt; etaReason = "Rapid ground slipping"; }
         risk += 20;
       }
 
-      // Update ETA
       const etaText = document.getElementById('etaText');
       if (etaSecs !== Infinity && etaSecs > 0) {
         if (etaSecs < 60) etaText.textContent = `${Math.round(etaSecs)} Seconds`;
@@ -377,7 +361,6 @@ async function fetchData() {
       bub.style.fill = '#94a3b8'; document.getElementById('tiltTxt').textContent = 'offline';
     }
 
-    // Update Chart (Multi-Axis)
     chart.data.labels.push('');
     chart.data.datasets[0].data.push(d.moisture);
     chart.data.datasets[1].data.push(d.tilt);
