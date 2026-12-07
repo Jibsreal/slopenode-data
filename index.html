@@ -168,9 +168,12 @@
 </div>
 
 <script>
+// ⚠️ CHANGE THESE TO YOUR EXACT GITHUB DETAILS
 const USER = "Jibsreal";
 const REPO = "slopenode-data";
-const DATA_URL = `https://raw.githubusercontent.com/${USER}/${REPO}/main/data.json`;
+
+// Using the API URL prevents GitHub's 5-minute caching delay
+const DATA_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/data.json`;
 const CMD_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/cmd.json`;
 
 let chart;
@@ -311,7 +314,14 @@ async function fetchData() {
   try {
     const r = await fetch(DATA_URL + '?t=' + Date.now());
     if (!r.ok) throw new Error('Data not ready');
-    const d = await r.json();
+    
+    // GITHUB API FIX: Decode the Base64 response
+    const apiResponse = await r.json();
+    if (!apiResponse.content) throw new Error('Empty file');
+    
+    const base64Content = apiResponse.content.replace(/\n/g, '');
+    const decodedString = atob(base64Content);
+    const d = JSON.parse(decodedString);
     
     lastFetchTime = Date.now(); 
     if (isOffline) {
@@ -375,7 +385,8 @@ async function fetchData() {
   } catch (e) {
     console.error(e);
   }
-  setTimeout(fetchData, 30000); 
+  // Check for new data every 10 seconds (API allows this without rate limits)
+  setTimeout(fetchData, 10000); 
 }
 
 async function saveSettings() {
