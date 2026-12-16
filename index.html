@@ -6,115 +6,319 @@
 <title>SlopeNode - Global Analytics</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-  :root { --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0; --text:#064e3b; --muted:#047857; --green:#10b981; --red:#ef4444; --yellow:#f59e0b; --blue:#0ea5e9; }
+  :root {
+    --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0; --text:#064e3b; --muted:#047857;
+    --green:#10b981; --red:#ef4444; --yellow:#f59e0b; --blue:#0ea5e9; --purple:#8b5cf6;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui, sans-serif; color:var(--text); background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%); min-height:100vh; padding:20px; }
-  .wrap { max-width:1200px; margin:0 auto; }
-  header { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:16px 22px; border-radius:16px; box-shadow:0 4px 20px -2px rgba(16,185,129,0.08); border:1px solid var(--border); margin-bottom:20px; }
-  h1 { margin:0; font-size:1.35rem; }
+  body {
+    margin:0; font-family:system-ui, sans-serif; color:var(--text);
+    background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 55%,#bbf7d0 100%);
+    min-height:100vh; padding:20px; overflow-x:hidden;
+  }
+  #fxCanvas {
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:0;
+  }
+  .wrap { max-width:1250px; margin:0 auto; position:relative; z-index:1; transition:transform .08s; }
+  .wrap.shake { animation:quake .25s infinite; }
+  @keyframes quake {
+    0% { transform:translate(0,0) rotate(0deg); }
+    25% { transform:translate(-2px,1px) rotate(-.2deg); }
+    50% { transform:translate(2px,-1px) rotate(.2deg); }
+    75% { transform:translate(-1px,2px) rotate(-.1deg); }
+    100% { transform:translate(1px,-2px) rotate(.1deg); }
+  }
+  header {
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--card); padding:16px 22px; border-radius:18px;
+    box-shadow:0 6px 24px -4px rgba(16,185,129,0.18);
+    border:2px solid var(--border); margin-bottom:20px;
+    position:relative; overflow:hidden;
+  }
+  header::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(120deg,transparent 30%,rgba(16,185,129,.08) 50%,transparent 70%);
+    animation:sheen 4s linear infinite; pointer-events:none;
+  }
+  @keyframes sheen { 0% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
+  h1 { margin:0; font-size:1.35rem; display:flex; align-items:center; gap:8px; }
+  h3 { margin-top:0; display:flex; justify-content:space-between; align-items:center; }
+  .mascot {
+    display:inline-block; font-size:34px; transition:transform .4s;
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%,100% { transform:translateY(0) rotate(-4deg); }
+    50% { transform:translateY(-6px) rotate(4deg); }
+  }
+  .mascot.scared { animation:wiggle .18s infinite; }
+  @keyframes wiggle {
+    0%,100% { transform:rotate(-12deg) scale(1.1); }
+    50% { transform:rotate(12deg) scale(1.15); }
+  }
   .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:18px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px; box-shadow:0 4px 20px -2px rgba(16,185,129,0.08); }
-  .c4 { grid-column:span 4; } .c6 { grid-column:span 6; } .c8 { grid-column:span 8; } .c12 { grid-column:span 12; }
-  @media(max-width:960px){ .c4, .c6, .c8 { grid-column:span 12; } }
+  .card {
+    background:var(--card); border:2px solid var(--border); border-radius:20px; padding:20px;
+    box-shadow:0 6px 22px -4px rgba(16,185,129,0.14);
+    transition:transform .25s, box-shadow .25s;
+    animation:floatCard 6s ease-in-out infinite;
+  }
+  .card:nth-child(2n) { animation-delay:-2s; }
+  .card:nth-child(3n) { animation-delay:-4s; }
+  @keyframes floatCard {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-2px); }
+  }
+  .card:hover { transform:translateY(-4px) scale(1.005); box-shadow:0 12px 30px -6px rgba(16,185,129,.22); }
+  .c3 { grid-column:span 3; } .c4 { grid-column:span 4; }
+  .c6 { grid-column:span 6; } .c8 { grid-column:span 8; } .c12 { grid-column:span 12; }
+  @media(max-width:1020px){ .c3,.c4,.c6,.c8 { grid-column:span 12; } }
 
-  .kv { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e2e8f0; font-size:.86rem; color:var(--muted); }
+  .kv { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #e2e8f0; font-size:.85rem; color:var(--muted); }
   .kv b { color:var(--text); }
-  .stat-box { background:#f0fdf4; border:1px solid var(--border); border-radius:12px; padding:15px; text-align:center; flex:1; min-width:100px; }
-  .stat-box span { display:block; font-size:.72rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
-  .stat-box b { font-size:1.25rem; color:var(--text); }
+  .stat-box {
+    background:#f0fdf4; border:1px solid var(--border); border-radius:12px;
+    padding:12px; text-align:center; flex:1; min-width:96px;
+    transition:transform .2s;
+  }
+  .stat-box:hover { transform:scale(1.05) rotate(-1deg); }
+  .stat-box span { display:block; font-size:.7rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.4px; }
+  .stat-box b { font-size:1.2rem; color:var(--text); display:block; margin-top:2px; }
+  .stat-box small { font-size:.68rem; color:var(--muted); }
 
   .axis { display:grid; grid-template-columns:22px 1fr 56px; gap:8px; align-items:center; margin:6px 0; font-size:.8rem; color:var(--muted); }
-  .axbar { height:8px; border-radius:4px; background:#e2e8f0; position:relative; overflow:hidden; }
-  .axbar i { position:absolute; top:0; bottom:0; background:var(--blue); border-radius:4px; }
+  .axbar { height:9px; border-radius:5px; background:#e2e8f0; position:relative; overflow:hidden; }
+  .axbar i { position:absolute; top:0; bottom:0; background:linear-gradient(90deg,var(--blue),var(--green)); border-radius:5px; transition:.35s; }
   .axbar:after { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(0,0,0,.15); }
   .axis b { color:var(--text); text-align:right; font-weight:600; }
-  .level { max-width:190px; margin:0 auto; position: relative; }
+
+  .level { max-width:190px; margin:0 auto; position:relative; }
   .level svg { width:100%; display:block; }
-  .tiltbig { text-align:center; margin-top:8px; font-weight:700; }
-  .tiltbig small { display:block; color:var(--muted); font-weight:500; font-size:.75rem; }
+  #bubble { transition:cx .45s cubic-bezier(.34,1.56,.64,1), cy .45s cubic-bezier(.34,1.56,.64,1), fill .3s; filter:drop-shadow(0 2px 4px rgba(16,185,129,.4)); }
+  .tiltbig { text-align:center; margin-top:8px; font-weight:700; font-size:1.1rem; }
+  .tiltbig small { display:block; color:var(--muted); font-weight:500; font-size:.75rem; margin-top:2px; }
 
-  input[type=number], input[type=password] { width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); margin-top:5px; }
-  button { background:#059669; color:#fff; border:0; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer; width:100%; margin-top:10px; }
-  button:hover { background:#047857; }
-  .toggle { display:flex; align-items:center; gap:10px; margin:15px 0; font-weight:600; font-size: .9rem; }
-  input[type=checkbox] { width:20px; height:20px; }
-  #statusPill { padding:6px 14px; border-radius:999px; font-weight:700; font-size:.78rem; background:#d1fae5; color:#065f46; }
-  #batteryPill { padding:6px 14px; border-radius:999px; font-weight:700; font-size:.78rem; background:#e0f2fe; color:#0369a1; display:flex; gap:5px; align-items:center; }
+  input[type=number], input[type=password] {
+    width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); margin-top:4px;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  button {
+    background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:0; border-radius:10px;
+    padding:10px 16px; font-weight:700; cursor:pointer; width:100%; margin-top:10px;
+    transition:transform .15s, box-shadow .2s;
+  }
+  button:hover { transform:translateY(-2px) scale(1.02); box-shadow:0 6px 16px rgba(16,185,129,.35); }
+  button:active { transform:scale(.97); }
+  .toggle { display:flex; align-items:center; gap:10px; margin:12px 0; font-weight:600; font-size:.9rem; }
+  input[type=checkbox] { width:20px; height:20px; accent-color:#10b981; cursor:pointer; }
 
-  #offlineOverlay { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  #offlineOverlay h2 { font-size: 2rem; color: var(--red); margin-bottom: 10px; }
-  #evacOverlay { position: fixed; inset: 0; background: rgba(239, 68, 68, 0.95); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; }
-  #evacOverlay h1 { font-size: 3.5rem; margin: 0 0 20px 0; text-transform: uppercase; animation: pulse 1s infinite; }
-  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  #statusPill { padding:6px 14px; border-radius:999px; font-weight:800; font-size:.76rem; background:#d1fae5; color:#065f46; transition:.3s; }
+  #statusPill.warn { background:#fef3c7; color:#92400e; }
+  #statusPill.danger { background:#fee2e2; color:#991b1b; animation:pulsePill .7s infinite; }
+  @keyframes pulsePill { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+  #batteryPill {
+    padding:6px 14px; border-radius:999px; font-weight:700; font-size:.78rem;
+    background:#e0f2fe; color:#0369a1; display:flex; gap:5px; align-items:center;
+    animation:batteryBob 2s ease-in-out infinite;
+  }
+  @keyframes batteryBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
 
-  .risk-bar { height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 10px; }
-  .risk-fill { height: 100%; width: 0%; transition: width 0.5s, background-color 0.5s; background: var(--green); }
+  #offlineOverlay {
+    position:fixed; inset:0; background:rgba(255,255,255,.9); backdrop-filter:blur(5px);
+    z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  }
+  #offlineOverlay h2 { font-size:2rem; color:var(--red); margin-bottom:10px; animation:pulsePill 1s infinite; }
+  #evacOverlay {
+    position:fixed; inset:0; background:rgba(239,68,68,.96);
+    z-index:10000; display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; color:white; padding:20px; animation:flashRed .6s infinite;
+  }
+  @keyframes flashRed { 0%,100% { background:rgba(239,68,68,.96); } 50% { background:rgba(185,28,28,.98); } }
+  #evacOverlay h1 { font-size:3.5rem; margin:0 0 20px; text-transform:uppercase; animation:pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1) rotate(-1deg); } 50% { transform:scale(1.08) rotate(1deg); } }
+
+  .risk-bar { height:22px; background:#e2e8f0; border-radius:12px; overflow:hidden; margin-top:10px; position:relative; }
+  .risk-fill {
+    height:100%; width:0%; transition:width .6s cubic-bezier(.34,1.56,.64,1), background-color .5s;
+    background:linear-gradient(90deg,var(--green),#34d399);
+    position:relative;
+  }
+  .risk-fill::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+    animation:sheen 2s linear infinite;
+  }
+
+  .vector-row { display:flex; align-items:center; gap:8px; margin:7px 0; font-size:.78rem; }
+  .vector-row span.lbl { width:74px; color:var(--muted); font-weight:700; }
+  .vector-bar { flex:1; height:10px; background:#e2e8f0; border-radius:6px; overflow:hidden; }
+  .vector-bar i { display:block; height:100%; width:0%; transition:width .5s; border-radius:6px; }
+  .vector-row b { width:44px; text-align:right; font-size:.76rem; }
 
   .range-btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  .rb { padding:8px 16px; border-radius:10px; border:1px solid var(--border); background:#fff; cursor:pointer; font-weight:700; font-size:.8rem; color:var(--text); width:auto; margin:0; }
-  .rb.active { background:var(--green); color:#fff; border-color:var(--green); }
+  .rb {
+    padding:8px 16px; border-radius:10px; border:1.5px solid var(--border);
+    background:#fff; cursor:pointer; font-weight:700; font-size:.8rem; color:var(--text);
+    width:auto; margin:0; transition:.2s;
+  }
+  .rb.active { background:var(--green); color:#fff; border-color:var(--green); transform:scale(1.05); }
   .rb:hover { background:#ecfdf5; }
   .rb.active:hover { background:var(--green); }
+
+  .range-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  @media(max-width:800px){ .range-grid { grid-template-columns:repeat(2,1fr); } }
+  .range-mini {
+    border:1.5px solid var(--border); border-radius:12px; padding:10px; text-align:center;
+    background:#f8fffb; cursor:pointer; transition:.2s;
+  }
+  .range-mini:hover { transform:translateY(-2px); border-color:var(--green); }
+  .range-mini.active { background:#dcfce7; border-color:var(--green); box-shadow:0 0 0 2px rgba(16,185,129,.2); }
+  .range-mini h4 { margin:0 0 4px; font-size:.78rem; color:var(--muted); text-transform:uppercase; }
+  .range-mini b { font-size:1.05rem; display:block; }
+  .range-mini small { font-size:.68rem; color:var(--muted); }
+
+  .insight-list { list-style:none; padding:0; margin:10px 0 0; }
+  .insight-list li {
+    padding:7px 10px; margin-bottom:6px; background:#f0fdf4; border-left:4px solid var(--green);
+    border-radius:8px; font-size:.8rem; line-height:1.35;
+  }
+  .insight-list li.warn { background:#fffbeb; border-left-color:var(--yellow); }
+  .insight-list li.danger { background:#fef2f2; border-left-color:var(--red); }
+
+  .fun-ticker {
+    font-size:.78rem; color:var(--muted); background:#ecfdf5; border:1px dashed var(--border);
+    border-radius:10px; padding:8px 12px; margin-top:10px; min-height:34px;
+    transition:.3s; font-weight:600;
+  }
+
+  .bounce-num { display:inline-block; transition:transform .2s; }
+  .bounce-num.pop { animation:popNum .35s; }
+  @keyframes popNum { 0% { transform:scale(1); } 50% { transform:scale(1.35) rotate(4deg); } 100% { transform:scale(1); } }
+
+  .health-bars { display:flex; gap:3px; align-items:flex-end; height:16px; }
+  .health-bars i { width:5px; background:#cbd5e1; border-radius:2px; transition:.3s; }
+  .health-bars i.on { background:var(--green); }
+
+  canvas { max-width:100%; }
   .note { font-size:.75rem; color:var(--muted); margin-top:6px; }
 </style>
 </head>
 <body>
+
+<canvas id="fxCanvas"></canvas>
+
 <div id="offlineOverlay">
   <h2>⚠️ Device Offline</h2>
   <p id="offlineReason">Connection lost. Waiting for the ESP32 to send data...</p>
   <button onclick="location.reload()" style="width:auto; padding:12px 24px;">Refresh Page</button>
 </div>
+
 <div id="evacOverlay">
   <h1>🚨 EVACUATE 🚨</h1>
-  <p id="evacReason" style="font-size: 1.5rem; max-width: 600px;">Landslide risk is critically high. Move away from the slope immediately!</p>
+  <p id="evacReason" style="font-size:1.5rem; max-width:600px;">Landslide risk is critically high. Move away from the slope immediately!</p>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="mainWrap">
   <header>
     <div style="display:flex; align-items:center; gap:14px;">
-      <div style="font-size:32px;">⛰️</div>
+      <div class="mascot" id="mascot">⛰️</div>
       <div>
         <h1>SlopeNode Global Analytics</h1>
-        <div style="font-size:.8rem; color:var(--muted);">Updates every 30s · AI Predictive Engine</div>
+        <div style="font-size:.78rem; color:var(--muted);">
+          <span id="modeTag">Auto mode</span> · Updates every 30s · AI Predictive Engine
+        </div>
       </div>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div style="display:flex; gap:10px; align-items:center;">
       <div id="batteryPill">🔋 <span id="batPct">--%</span></div>
       <div id="statusPill">CONNECTING</div>
     </div>
   </header>
 
-  <div class="grid" style="margin-bottom: 18px;">
-    <div class="card c12" style="background: #fffbeb; border-color: #fde68a;">
-      <h3 style="color: #92400e; margin-top:0;">Predictive Risk & Weather Analysis</h3>
+  <!-- PREDICTIVE RISK CARD -->
+  <div class="grid" style="margin-bottom:18px;">
+    <div class="card c12" id="riskCard" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); border-color:#fde68a; animation:none;">
+      <h3 style="color:#92400e;">
+        <span>Predictive Risk & Weather Analysis</span>
+        <span id="fsBadge" style="font-size:.78rem; background:#fff; padding:4px 10px; border-radius:99px; border:1px solid #fde68a; color:#92400e;">
+          Factor of Safety: --
+        </span>
+      </h3>
       <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:15px;">
         <div>
-          <div style="font-size:2.5rem; font-weight:800; color:var(--text); line-height: 1;">
-            <span id="riskScore">0</span><span style="font-size:1.2rem; color:var(--muted);">/100 Risk</span>
+          <div style="font-size:2.7rem; font-weight:900; color:var(--text); line-height:1;">
+            <span id="riskScore" class="bounce-num">0</span><span style="font-size:1.15rem; color:var(--muted);">/100 Risk</span>
           </div>
-          <div id="riskText" style="font-weight:600; font-size:1rem; color:var(--green); margin-top:5px;">Stable</div>
+          <div id="riskText" style="font-weight:700; font-size:1rem; color:var(--green); margin-top:5px;">Stable</div>
         </div>
-        <div style="border-left: 2px solid #fde68a; padding-left: 15px;">
-          <div style="font-size:.85rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Weather Impact (VWC Rate)</div>
-          <div style="font-size:1.2rem; font-weight:800; color:var(--blue);" id="rainPrediction">Analyzing...</div>
+        <div style="border-left:2px solid #fde68a; padding-left:15px; min-width:170px;">
+          <div style="font-size:.76rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Weather Impact (VWC Rate)</div>
+          <div style="font-size:1.15rem; font-weight:800; color:var(--blue);" id="rainPrediction">Analyzing...</div>
+          <div style="font-size:.72rem; color:var(--muted);" id="vwcText">VWC: --</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:.85rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Time to Critical Alert</div>
-          <div style="font-size:1.5rem; font-weight:800; color:var(--red);" id="etaText">Calculating...</div>
-          <div style="font-size:.75rem; color:var(--muted);" id="etaReason">Based on current trends</div>
+        <div style="border-left:2px solid #fde68a; padding-left:15px; min-width:170px;">
+          <div style="font-size:.76rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Projected 1h</div>
+          <div style="font-size:1.05rem; font-weight:800; color:var(--purple);" id="projText">--</div>
+          <div style="font-size:.72rem; color:var(--muted);" id="projSub">linear extrapolation</div>
+        </div>
+        <div style="text-align:right; min-width:160px;">
+          <div style="font-size:.76rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Time to Critical Alert</div>
+          <div style="font-size:1.45rem; font-weight:900; color:var(--red);" id="etaText">Calculating...</div>
+          <div style="font-size:.72rem; color:var(--muted);" id="etaReason">Based on current trends</div>
         </div>
       </div>
-      <div class="risk-bar">
-        <div class="risk-fill" id="riskBar"></div>
+
+      <div class="risk-bar"><div class="risk-fill" id="riskBar"></div></div>
+
+      <!-- Risk vector breakdown -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:14px;">
+        <div class="vector-row"><span class="lbl">💧 Water</span><div class="vector-bar"><i id="vWater" style="background:var(--blue)"></i></div><b id="vWaterV">0%</b></div>
+        <div class="vector-row"><span class="lbl">📐 Tilt</span><div class="vector-bar"><i id="vTilt" style="background:var(--yellow)"></i></div><b id="vTiltV">0%</b></div>
+        <div class="vector-row"><span class="lbl">📳 Vibrate</span><div class="vector-bar"><i id="vVib" style="background:var(--red)"></i></div><b id="vVibV">0%</b></div>
+        <div class="vector-row"><span class="lbl">📈 Rate</span><div class="vector-bar"><i id="vRate" style="background:var(--purple)"></i></div><b id="vRateV">0%</b></div>
+      </div>
+
+      <div class="fun-ticker" id="funTicker">Mountain is waking up... ☕⛰️</div>
+    </div>
+  </div>
+
+  <!-- 4-RANGE OVERVIEW -->
+  <div class="grid" style="margin-bottom:18px;">
+    <div class="card c12" style="animation:none;">
+      <h3>Multi-Horizon Snapshot (1h · 24h · 7d · 30d)</h3>
+      <div class="range-grid" id="rangeGrid">
+        <div class="range-mini" data-r="1h">
+          <h4>1 Hour</h4>
+          <b id="ov1hAvg">--%</b>
+          <small id="ov1hSub">avg moisture</small>
+        </div>
+        <div class="range-mini" data-r="24h">
+          <h4>24 Hours</h4>
+          <b id="ov24hAvg">--%</b>
+          <small id="ov24hSub">avg moisture</small>
+        </div>
+        <div class="range-mini" data-r="7d">
+          <h4>1 Week</h4>
+          <b id="ov7dAvg">--%</b>
+          <small id="ov7dSub">avg moisture</small>
+        </div>
+        <div class="range-mini" data-r="30d">
+          <h4>1 Month</h4>
+          <b id="ov30dAvg">--%</b>
+          <small id="ov30dSub">avg moisture</small>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- LIVE CHART + CONTROLS -->
   <div class="grid">
     <div class="card c8">
-      <h3>Soil Moisture vs. Ground Tilt (Live)</h3>
+      <h3>Soil Moisture vs. Ground Tilt (Live + 15m Projection)</h3>
       <canvas id="liveChart" height="120"></canvas>
-      <div style="display:flex; gap:10px; margin-top:15px;">
+      <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
         <div class="stat-box"><span>Moisture Min</span><b id="sMin">--</b></div>
         <div class="stat-box"><span>Moisture Avg</span><b id="sAvg">--</b></div>
         <div class="stat-box"><span>Moisture Max</span><b id="sMax">--</b></div>
@@ -126,19 +330,19 @@
       <h3>Device Controls</h3>
       <div class="toggle">
         <input type="checkbox" id="muteToggle">
-        <label for="muteToggle">Mute Buzzer</label>
+        <label for="muteToggle">🔇 Mute Buzzer</label>
       </div>
       <div class="toggle">
         <input type="checkbox" id="idleToggle">
-        <label for="idleToggle">Force Idle Mode</label>
+        <label for="idleToggle">😴 Force Idle Mode</label>
       </div>
-      <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
-        <label style="font-size:.85rem; color:var(--muted);">Dry Calibration (Raw ADC)</label>
+      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+        <label style="font-size:.83rem; color:var(--muted);">Dry Calibration (Raw ADC)</label>
         <input type="number" id="dryCal" placeholder="3200">
-        <label style="font-size:.85rem; color:var(--muted); margin-top:10px; display:block;">Wet Calibration (Raw ADC)</label>
+        <label style="font-size:.83rem; color:var(--muted); margin-top:8px; display:block;">Wet Calibration (Raw ADC)</label>
         <input type="number" id="wetCal" placeholder="1300">
       </div>
-      <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:15px;">
+      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
         <label style="font-size:.8rem; color:var(--muted);">GitHub Token (To send commands)</label>
         <input type="password" id="ghToken" placeholder="ghp_...">
         <button id="applyBtn" onclick="saveSettings()">Apply Settings to ESP32</button>
@@ -147,7 +351,7 @@
     </div>
 
     <div class="card c4">
-      <h3>Tilt &middot; Spirit Level</h3>
+      <h3>Tilt · Spirit Level <span id="tiltMood" style="font-size:1.1rem">😌</span></h3>
       <div class="level">
         <svg viewBox="0 0 200 200">
           <circle cx="100" cy="100" r="90" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
@@ -155,7 +359,8 @@
           <circle cx="100" cy="100" r="30" fill="none" stroke="#cbd5e1"/>
           <line x1="10" y1="100" x2="190" y2="100" stroke="#cbd5e1"/>
           <line x1="100" y1="10" x2="100" y2="190" stroke="#cbd5e1"/>
-          <circle id="bubble" cx="100" cy="100" r="13" fill="#10b981" style="transition:cx .4s,cy .4s,fill .3s"/>
+          <circle id="bubble" cx="100" cy="100" r="14" fill="#10b981"/>
+          <circle id="bubbleShine" cx="95" cy="95" r="4" fill="rgba(255,255,255,.6)"/>
         </svg>
       </div>
       <div class="tiltbig"><span id="tiltVal">--</span>&deg;<small id="tiltTxt">--</small></div>
@@ -172,8 +377,12 @@
       <div class="kv" style="color:var(--red);">Instability (Vibration)<b id="vibLevel" style="color:var(--red);">--</b></div>
     </div>
 
+    <!-- RANGE ANALYSIS -->
     <div class="card c12">
-      <h3>Historical Range Analysis</h3>
+      <h3>
+        <span>Historical Range Analysis & Deep Insights</span>
+        <span id="rangeCoverBadge" style="font-size:.72rem; color:var(--muted); font-weight:600;"></span>
+      </h3>
       <div class="range-btns">
         <button class="rb active" data-r="1h" onclick="selectRange('1h',event)">1 Hour</button>
         <button class="rb" data-r="24h" onclick="selectRange('24h',event)">24 Hours</button>
@@ -186,22 +395,54 @@
         <div class="stat-box"><span>Avg Moisture</span><b id="hAvg">--</b></div>
         <div class="stat-box"><span>Max Moisture</span><b id="hMax">--</b></div>
         <div class="stat-box"><span>Max Tilt</span><b id="hTilt">--</b></div>
+        <div class="stat-box"><span>Spread</span><b id="hSpread">--</b></div>
         <div class="stat-box"><span>Points</span><b id="hPts">--</b></div>
       </div>
+      <ul class="insight-list" id="insightList">
+        <li>Waiting for range data...</li>
+      </ul>
       <div class="note" id="histNote">Loading history...</div>
+    </div>
+
+    <!-- DEVICE HEALTH -->
+    <div class="card c12">
+      <h3>Device Health & Telemetry</h3>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div class="stat-box">
+          <span>WiFi RSSI</span>
+          <b id="hRssi">-- dBm</b>
+          <div class="health-bars" id="rssiBars" style="justify-content:center; margin-top:4px;">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="stat-box"><span>Free Heap</span><b id="hHeap">-- B</b><small id="hHeapSub">ESP32 RAM</small></div>
+        <div class="stat-box"><span>Uptime</span><b id="hUptime">--</b><small id="hUptimeSub">since boot</small></div>
+        <div class="stat-box"><span>Raw ADC</span><b id="hRaw">--</b><small id="hRawSub">soil sensor</small></div>
+        <div class="stat-box"><span>Battery Drain</span><b id="hDrain">--%/h</b><small id="hDrainSub">session est.</small></div>
+        <div class="stat-box"><span>Last Epoch</span><b id="hEpoch">--</b><small id="hEpochSub">NTP sync</small></div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-// Served directly by GitHub Pages -> no REST API rate limit
-const DATA_URL = 'data.json';
+// ============================================================
+// AUTO MODE: GitHub Pages -> relative data.json
+//            Local ESP32 IP -> /api/data + /api/history
+// ============================================================
+const IS_LOCAL =
+  location.hostname === 'localhost' ||
+  location.hostname.startsWith('192.168.') ||
+  location.hostname.startsWith('10.') ||
+  location.hostname.endsWith('.local') ||
+  (location.protocol === 'http:' && !location.hostname.includes('github.io'));
 
-// GitHub API only for authenticated command writes
-const USER = "Jibsreal";
-const REPO = "slopenode-data";
-const CMD_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/cmd.json`;
+const DATA_URL = IS_LOCAL ? '/api/data' : 'data.json';
+const CMD_URL = 'https://api.github.com/repos/Jibsreal/slopenode-data/contents/cmd.json';
 
+document.getElementById('modeTag').textContent = IS_LOCAL ? 'Local ESP32 mode' : 'GitHub Pages mode';
+
+// ---------- STATE ----------
 let chart, histChart;
 let lastFetchTime = Date.now();
 let lastKnownBattery = 100;
@@ -210,7 +451,13 @@ let prevMoisture = null, prevTilt = null, prevTime = null;
 let evacActive = false;
 let cachedHistory = null;
 let currentRange = '1h';
+let lastRisk = 0;
+let liveMoistBuf = [];
+let liveTiltBuf = [];
+let batterySessionStart = null;
+let lastFunTick = 0;
 
+// ---------- OFFLINE WATCHDOG ----------
 setInterval(() => {
   if (Date.now() - lastFetchTime > 90000 && !isOffline) {
     isOffline = true;
@@ -221,14 +468,21 @@ setInterval(() => {
   }
 }, 10000);
 
+// ---------- CHARTS ----------
 function initCharts() {
   chart = new Chart(document.getElementById('liveChart').getContext('2d'), {
     type: 'line',
-    data: { labels: [], datasets: [
-      { label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, yAxisID: 'y' },
-      { label: 'Tilt °', data: [], borderColor: '#f59e0b', borderDash: [5, 5], tension: 0.4, yAxisID: 'y1' }
-    ]},
-    options: { responsive: true, animation: false,
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.4, pointRadius: 2, yAxisID: 'y' },
+        { label: 'Tilt °', data: [], borderColor: '#f59e0b', borderDash: [5, 5], tension: 0.4, pointRadius: 2, yAxisID: 'y1' },
+        { label: 'Projected Moisture', data: [], borderColor: '#8b5cf6', borderDash: [2, 4], pointRadius: 0, tension: 0.3, yAxisID: 'y' }
+      ]
+    },
+    options: {
+      responsive: true,
+      animation: { duration: 450, easing: 'easeOutQuart' },
       scales: {
         y: { min: 0, max: 100, title: { display: true, text: 'Moisture %' } },
         y1: { min: 0, max: 45, position: 'right', title: { display: true, text: 'Tilt °' } },
@@ -237,13 +491,19 @@ function initCharts() {
       plugins: { legend: { position: 'top' } }
     }
   });
+
   histChart = new Chart(document.getElementById('histChart').getContext('2d'), {
     type: 'line',
-    data: { labels: [], datasets: [
-      { label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.3, pointRadius: 0, yAxisID: 'y' },
-      { label: 'Tilt °', data: [], borderColor: '#f59e0b', borderDash: [5,5], tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
-    ]},
-    options: { responsive: true, animation: false,
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.3, pointRadius: 0, yAxisID: 'y' },
+        { label: 'Tilt °', data: [], borderColor: '#f59e0b', borderDash: [5, 5], tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      animation: { duration: 350 },
       scales: {
         y: { min: 0, max: 100 },
         y1: { min: 0, max: 45, position: 'right' },
@@ -254,127 +514,416 @@ function initCharts() {
   });
 }
 
+// ---------- HELPERS ----------
 function setBars(id, v) {
-  const w = Math.min(Math.abs(v) / 20, 1) * 50, el = document.getElementById(id);
-  el.style.width = w + '%'; el.style.left = v >= 0 ? '50%' : (50 - w) + '%';
+  const w = Math.min(Math.abs(v) / 20, 1) * 50;
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.width = w + '%';
+  el.style.left = v >= 0 ? '50%' : (50 - w) + '%';
 }
 
+function fmtDur(sec) {
+  if (sec == null || sec < 0) return '--';
+  if (sec < 60) return Math.round(sec) + 's';
+  if (sec < 3600) return Math.round(sec / 60) + 'm';
+  if (sec < 86400) return (sec / 3600).toFixed(1) + 'h';
+  return (sec / 86400).toFixed(1) + 'd';
+}
+
+function setVector(id, valId, pct) {
+  pct = Math.max(0, Math.min(100, pct));
+  const bar = document.getElementById(id);
+  const val = document.getElementById(valId);
+  if (bar) bar.style.width = pct + '%';
+  if (val) val.textContent = Math.round(pct) + '%';
+}
+
+function updateRssiBars(rssi) {
+  const bars = document.querySelectorAll('#rssiBars i');
+  // -90 poor -> -40 excellent
+  const norm = Math.max(0, Math.min(1, (rssi + 95) / 55));
+  const lit = Math.round(norm * 5);
+  bars.forEach((b, i) => {
+    b.style.height = (6 + i * 2.5) + 'px';
+    b.classList.toggle('on', i < lit);
+  });
+}
+
+// ---------- SILLY TICKER & MASCOT ----------
+const FUN_LINES = {
+  safe: [
+    "Mountain is chilling 😎⛰️",
+    "Soil says: hydrated & happy 💧",
+    "MPU reports: zero drama 🧘",
+    "All systems go. Carry on! 🛡️",
+    "Slope is vibing, not sliding 🎶",
+    "Boring is good in geotech 😌",
+    "Sensor is watching the hill like a hawk 🦅"
+  ],
+  warn: [
+    "Hmm... ground is acting sus 👀",
+    "Soil is getting a bit too thirsty-wet 🥤",
+    "Mountain is stretching its legs 🦵",
+    "Micro-movements detected — keep an eye! 🔍",
+    "Tilt is getting spicy 🌶️"
+  ],
+  danger: [
+    "WHOAA there, slope! 🚨",
+    "Mountain is not okay right now 😱",
+    "RUN! The hill is on the move! 🏃💨",
+    "Evacuate! This is not a drill! 🚨⛰️",
+    "Geology is happening VERY fast 🪨💥"
+  ]
+};
+
+function updateFunTicker(risk) {
+  const now = Date.now();
+  if (now - lastFunTick < 2500) return;
+  lastFunTick = now;
+  const ticker = document.getElementById('funTicker');
+  const list = risk >= 75 ? FUN_LINES.danger : risk >= 40 ? FUN_LINES.warn : FUN_LINES.safe;
+  ticker.textContent = list[Math.floor(Math.random() * list.length)];
+  ticker.style.borderColor = risk >= 75 ? 'var(--red)' : risk >= 40 ? 'var(--yellow)' : 'var(--border)';
+  ticker.style.background = risk >= 75 ? '#fef2f2' : risk >= 40 ? '#fffbeb' : '#ecfdf5';
+}
+
+function updateMascot(risk, tilt, vibration) {
+  const m = document.getElementById('mascot');
+  if (risk >= 75) {
+    m.textContent = '😱';
+    m.classList.add('scared');
+  } else if (risk >= 40) {
+    m.textContent = '😰';
+    m.classList.remove('scared');
+  } else {
+    m.textContent = '⛰️';
+    m.classList.remove('scared');
+  }
+  const mood = document.getElementById('tiltMood');
+  if (tilt > 15) mood.textContent = '😱';
+  else if (tilt > 8) mood.textContent = '😬';
+  else if (vibration > 0.8) mood.textContent = '😵‍💫';
+  else mood.textContent = '😌';
+}
+
+// ---------- PREDICTIVE ENGINE ----------
 function runPredictiveAnalysis(d) {
   const now = Date.now();
-  let risk = 0, riskReasons = [];
+  let risk = 0;
+  let reasons = [];
+
   const accelMag = Math.sqrt((d.accX||0)**2 + (d.accY||0)**2 + (d.accZ||0)**2);
   const vibration = Math.abs(accelMag - 9.8);
   document.getElementById('vibLevel').textContent = vibration.toFixed(2) + ' m/s²';
 
-  if (vibration > 2.0) { risk += 25; riskReasons.push("Severe ground shaking"); }
-  else if (vibration > 0.8) { risk += 10; riskReasons.push("Micro-tremors detected"); }
-  if (d.moisture > 80) { risk += 30; riskReasons.push("Soil saturated"); }
+  // Risk vectors
+  let vWater = Math.max(0, Math.min(100, (d.moisture || 0)));
+  let vTilt = Math.max(0, Math.min(100, ((d.tilt || 0) / 30) * 100));
+  let vVib = Math.max(0, Math.min(100, (vibration / 3) * 100));
+  let vRate = 0;
+
+  if (vibration > 2.0) { risk += 25; reasons.push("Severe ground shaking"); }
+  else if (vibration > 0.8) { risk += 10; reasons.push("Micro-tremors detected"); }
+
+  if (d.moisture > 80) { risk += 30; reasons.push("Soil saturated"); }
   else if (d.moisture > 65) { risk += 15; }
-  if (d.tilt > 15) { risk += 35; riskReasons.push("Slope angle failing"); }
+
+  if (d.tilt > 15) { risk += 35; reasons.push("Slope angle failing"); }
   else if (d.tilt > 8) { risk += 15; }
 
-  if (prevMoisture !== null && prevTilt !== null && prevTime !== null) {
-    const timeDiffSec = (now - prevTime) / 1000;
-    if (timeDiffSec > 5) {
-      const moistureRate = (d.moisture - prevMoisture) / timeDiffSec;
-      const tiltRate = (d.tilt - prevTilt) / timeDiffSec;
-      let etaSecs = Infinity, etaReason = "Stable";
-      const rainPred = document.getElementById('rainPrediction');
+  let mRate = 0, tRate = 0, etaSecs = Infinity, etaReason = "Stable";
+  const rainPred = document.getElementById('rainPrediction');
 
-      if (moistureRate > 0.01) {
-        rainPred.textContent = "HEAVY RAIN DETECTED"; rainPred.style.color = "var(--red)";
-        const timeToWet = (85 - d.moisture) / moistureRate;
-        if (timeToWet < etaSecs) { etaSecs = timeToWet; etaReason = "Heavy rain waterlogging"; }
+  if (prevMoisture !== null && prevTilt !== null && prevTime !== null) {
+    const dt = (now - prevTime) / 1000;
+    if (dt > 5) {
+      mRate = (d.moisture - prevMoisture) / dt;
+      tRate = (d.tilt - prevTilt) / dt;
+      vRate = Math.max(0, Math.min(100, (Math.abs(mRate) * 4000 + Math.abs(tRate) * 2000)));
+
+      if (mRate > 0.01) {
+        rainPred.textContent = "🌧️ HEAVY RAIN DETECTED";
+        rainPred.style.color = "var(--red)";
+        const tw = (85 - d.moisture) / mRate;
+        if (tw < etaSecs) { etaSecs = tw; etaReason = "Heavy rain waterlogging"; }
         risk += 15;
-      } else if (moistureRate > 0.002) {
-        rainPred.textContent = "Light Rain / Dampening"; rainPred.style.color = "var(--yellow)";
+      } else if (mRate > 0.002) {
+        rainPred.textContent = "🌦️ Light Rain / Dampening";
+        rainPred.style.color = "var(--yellow)";
+      } else if (mRate < -0.002) {
+        rainPred.textContent = "☀️ Dry / Evaporating";
+        rainPred.style.color = "var(--green)";
       } else {
-        rainPred.textContent = "Dry / Evaporating"; rainPred.style.color = "var(--green)";
+        rainPred.textContent = "⛅ Stable Humidity";
+        rainPred.style.color = "var(--blue)";
       }
 
-      if (tiltRate > 0.005) {
-        const timeToTilt = (12 - d.tilt) / tiltRate;
-        if (timeToTilt < etaSecs) { etaSecs = timeToTilt; etaReason = "Rapid ground slipping"; }
+      if (tRate > 0.005) {
+        const tt = (12 - d.tilt) / tRate;
+        if (tt < etaSecs) { etaSecs = tt; etaReason = "Rapid ground slipping"; }
         risk += 20;
       }
-
-      const etaText = document.getElementById('etaText');
-      if (etaSecs !== Infinity && etaSecs > 0) {
-        if (etaSecs < 60) etaText.textContent = `${Math.round(etaSecs)} Seconds`;
-        else if (etaSecs < 3600) etaText.textContent = `${Math.round(etaSecs/60)} Minutes`;
-        else etaText.textContent = `> 1 Hour`;
-        document.getElementById('etaReason').textContent = etaReason;
-      } else {
-        etaText.textContent = "Safe"; document.getElementById('etaReason').textContent = "No immediate threat";
-      }
     }
+  } else {
+    rainPred.textContent = "Analyzing...";
   }
-  prevMoisture = d.moisture; prevTilt = d.tilt; prevTime = now;
+
+  // Factor of Safety proxy (10 = super stable, <1.5 = danger)
+  let fs = 10;
+  fs -= (d.moisture || 0) / 100 * 3.0;
+  fs -= (d.tilt || 0) / 30 * 2.0;
+  fs -= Math.min(vibration, 4) * 1.2;
+  fs -= Math.max(0, mRate) * 100 * 15;
+  fs -= Math.max(0, tRate) * 100 * 20;
+  fs = Math.max(0.2, Math.min(10, fs));
+
+  const fsBadge = document.getElementById('fsBadge');
+  fsBadge.textContent = `Factor of Safety: ${fs.toFixed(2)}`;
+  if (fs < 1.5) { fsBadge.style.background = '#fee2e2'; fsBadge.style.color = '#991b1b'; fsBadge.style.borderColor = '#fecaca'; }
+  else if (fs < 3) { fsBadge.style.background = '#fef3c7'; fsBadge.style.color = '#92400e'; fsBadge.style.borderColor = '#fde68a'; }
+  else { fsBadge.style.background = '#dcfce7'; fsBadge.style.color = '#065f46'; fsBadge.style.borderColor = '#bbf7d0'; }
+
+  // VWC proxy
+  document.getElementById('vwcText').textContent =
+    `VWC: ${((d.moisture || 0) * 0.45).toFixed(3)} m³/m³`;
+
+  // ETA
+  const et = document.getElementById('etaText');
+  if (etaSecs !== Infinity && etaSecs > 0) {
+    if (etaSecs < 60) et.textContent = `${Math.round(etaSecs)} s`;
+    else if (etaSecs < 3600) et.textContent = `${Math.round(etaSecs / 60)} min`;
+    else if (etaSecs < 86400) et.textContent = `${(etaSecs / 3600).toFixed(1)} h`;
+    else et.textContent = `> 1 day`;
+    document.getElementById('etaReason').textContent = etaReason;
+  } else {
+    et.textContent = "Safe";
+    document.getElementById('etaReason').textContent = "No immediate threat";
+  }
+
+  prevMoisture = d.moisture;
+  prevTilt = d.tilt;
+  prevTime = now;
 
   risk = Math.min(100, Math.round(risk));
   document.getElementById('riskScore').textContent = risk;
-  const rBar = document.getElementById('riskBar'); rBar.style.width = risk + '%';
+
+  // Pop animation if changed
+  const rsEl = document.getElementById('riskScore');
+  if (risk !== lastRisk) {
+    rsEl.classList.remove('pop');
+    void rsEl.offsetWidth;
+    rsEl.classList.add('pop');
+  }
+
+  // If risk dropped into safe from danger, throw confetti
+  if (lastRisk >= 40 && risk < 40) spawnConfetti();
+  lastRisk = risk;
+
+  const rBar = document.getElementById('riskBar');
+  rBar.style.width = risk + '%';
   const riskText = document.getElementById('riskText');
 
   if (risk >= 75) {
-    rBar.style.backgroundColor = 'var(--red)'; riskText.style.color = 'var(--red)';
-    riskText.textContent = riskReasons.length > 0 ? riskReasons.join(" + ") : "CRITICAL LANDSLIDE RISK";
+    rBar.style.background = 'linear-gradient(90deg,#ef4444,#dc2626)';
+    riskText.style.color = 'var(--red)';
+    riskText.textContent = reasons.length ? reasons.join(" + ") : "CRITICAL LANDSLIDE RISK";
     if (!evacActive) { evacActive = true; document.getElementById('evacOverlay').style.display = 'flex'; }
   } else if (risk >= 40) {
-    rBar.style.backgroundColor = 'var(--yellow)'; riskText.style.color = 'var(--yellow)';
-    riskText.textContent = "Warning: " + (riskReasons.join(", ") || "Ground unstable");
+    rBar.style.background = 'linear-gradient(90deg,#f59e0b,#fbbf24)';
+    riskText.style.color = 'var(--yellow)';
+    riskText.textContent = "Warning: " + (reasons.join(", ") || "Ground unstable");
     if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
   } else {
-    rBar.style.backgroundColor = 'var(--green)'; riskText.style.color = 'var(--green)';
+    rBar.style.background = 'linear-gradient(90deg,#10b981,#34d399)';
+    riskText.style.color = 'var(--green)';
     riskText.textContent = "Stable & Safe";
     if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
   }
+
+  setVector('vWater', 'vWaterV', vWater);
+  setVector('vTilt', 'vTiltV', vTilt);
+  setVector('vVib', 'vVibV', vVib);
+  setVector('vRate', 'vRateV', vRate);
+
+  // Shake animation on high vibration / danger
+  const wrap = document.getElementById('mainWrap');
+  if (vibration > 1.2 || risk >= 75) wrap.classList.add('shake');
+  else wrap.classList.remove('shake');
+
+  // Mascot + ticker
+  updateMascot(risk, d.tilt || 0, vibration);
+  updateFunTicker(risk);
+
+  // Projection 15 min (from live buffer)
+  let projM = d.moisture, projT = d.tilt;
+  if (liveMoistBuf.length >= 4) {
+    const n = liveMoistBuf.length;
+    const first = liveMoistBuf[0], last = liveMoistBuf[n - 1];
+    const firstT = liveTiltBuf[0], lastT = liveTiltBuf[n - 1];
+    // extrapolate 15 points ahead (30s fetch => ~7.5 min; scale to 1h forecast)
+    projM = Math.max(0, Math.min(100, last + (last - first) * 2));
+    projT = Math.max(0, Math.min(45, lastT + (lastT - firstT) * 2));
+  }
+  document.getElementById('projText').textContent = `${projM.toFixed(1)}% / ${projT.toFixed(1)}°`;
+  document.getElementById('projSub').textContent = (projM > d.moisture + 1) ? '📈 moisture rising' : (projM < d.moisture - 1) ? '📉 moisture drying' : '➖ stable';
+
+  // Update live chart with projection placeholder
+  const dsProj = chart.data.datasets[2];
+  if (chart.data.labels.length > 0) {
+    dsProj.data[chart.data.labels.length - 1] = projM;
+  }
+
+  // FX mode
+  setFxMode(risk, d.moisture, mRate, vibration);
+
+  return { risk, fs, vWater, vTilt, vVib, vRate, mRate, tRate, vibration };
 }
 
-function renderRangeFromObj(range, obj) {
-  const pts = obj.pts || obj.points || [];
+// ---------- RANGE HELPERS ----------
+function normPoints(pts) {
+  return (pts || []).map(p => {
+    if (Array.isArray(p)) return { t: p[0], m: p[1], ti: p[2] };
+    return { t: p.t, m: p.m, ti: p.ti };
+  });
+}
+
+function renderRange(range, obj) {
+  currentRange = range;
+  const pts = normPoints(obj.pts || obj.points || []);
+  const covered = obj.coveredText || (obj.count != null ? obj.count + ' pts' : '');
+
+  document.getElementById('rangeCoverBadge').textContent = covered ? 'Covered: ' + covered : '';
+
   if (!pts.length) {
     histChart.data.labels = [];
     histChart.data.datasets[0].data = [];
     histChart.data.datasets[1].data = [];
     histChart.update();
-    document.getElementById('histNote').textContent = 'No history points for ' + range + ' yet (log still building or NTP not synced).';
+    document.getElementById('histNote').textContent = 'No history points for ' + range + ' yet. Data logs every 10–30s; NTP sync needed for long ranges.';
+    document.getElementById('insightList').innerHTML = '<li>Waiting for log data to generate insights...</li>';
     return;
   }
 
-  const norm = pts.map(p => {
-    if (Array.isArray(p)) return { t: p[0], m: p[1], ti: p[2] };
-    return { t: p.t, m: p.m, ti: p.ti };
+  histChart.data.labels = pts.map(p => {
+    const d = new Date(p.t * 1000);
+    if (range === '30d' || range === '7d') {
+      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   });
-
-  histChart.data.labels = norm.map(p => new Date(p.t * 1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
-  histChart.data.datasets[0].data = norm.map(p => p.m);
-  histChart.data.datasets[1].data = norm.map(p => p.ti);
+  histChart.data.datasets[0].data = pts.map(p => p.m);
+  histChart.data.datasets[1].data = pts.map(p => p.ti);
   histChart.update();
 
-  document.getElementById('hMin').textContent = Number(obj.min || 0).toFixed(1) + '%';
-  document.getElementById('hAvg').textContent = Number(obj.avg || 0).toFixed(1) + '%';
-  document.getElementById('hMax').textContent = Number(obj.max || 0).toFixed(1) + '%';
-  document.getElementById('hTilt').textContent = Number(obj.maxTilt || 0).toFixed(1) + '°';
-  document.getElementById('hPts').textContent = obj.count != null ? obj.count : norm.length;
-  document.getElementById('histNote').textContent = 'Embedded in data.json (updates every 30s).';
+  const minM = obj.min != null ? obj.min : Math.min(...pts.map(p => p.m));
+  const maxM = obj.max != null ? obj.max : Math.max(...pts.map(p => p.m));
+  const avgM = obj.avg != null ? obj.avg : pts.reduce((a, b) => a + b.m, 0) / pts.length;
+  const maxTilt = obj.maxTilt != null ? obj.maxTilt : Math.max(...pts.map(p => p.ti));
+
+  document.getElementById('hMin').textContent = Number(minM).toFixed(1) + '%';
+  document.getElementById('hAvg').textContent = Number(avgM).toFixed(1) + '%';
+  document.getElementById('hMax').textContent = Number(maxM).toFixed(1) + '%';
+  document.getElementById('hTilt').textContent = Number(maxTilt).toFixed(1) + '°';
+  document.getElementById('hSpread').textContent = (Number(maxM) - Number(minM)).toFixed(1) + '%';
+  document.getElementById('hPts').textContent = obj.count != null ? obj.count : pts.length;
+
+  // Insights generation
+  const insights = [];
+  const spread = maxM - minM;
+  const firstM = pts[0].m, lastM = pts[pts.length - 1].m;
+  const deltaM = lastM - firstM;
+
+  // Peak tilt point
+  let peakIdx = 0;
+  for (let i = 1; i < pts.length; i++) if (pts[i].ti > pts[peakIdx].ti) peakIdx = i;
+  const peakTime = new Date(pts[peakIdx].t * 1000).toLocaleString();
+
+  if (deltaM > 5) insights.push({ cls: 'warn', text: `📈 Moisture rose by +${deltaM.toFixed(1)}% over ${range} — significant wetting/rain trend.` });
+  else if (deltaM < -5) insights.push({ cls: '', text: `📉 Moisture dropped by ${deltaM.toFixed(1)}% over ${range} — drying out nicely.` });
+  else insights.push({ cls: '', text: `➖ Moisture mostly stable (Δ ${deltaM >= 0 ? '+' : ''}${deltaM.toFixed(1)}%) over ${range}.` });
+
+  if (spread > 35) insights.push({ cls: 'warn', text: `🌊 High swing: ${spread.toFixed(1)}% between min and max moisture — unstable water exposure.` });
+  else if (spread < 5) insights.push({ cls: '', text: `🧊 Low variation (${spread.toFixed(1)}% spread) — calm soil conditions.` });
+
+  if (maxTilt > 15) insights.push({ cls: 'danger', text: `🚨 Peak tilt reached ${maxTilt.toFixed(1)}° at ${peakTime} — exceeds safe slope angle!` });
+  else if (maxTilt > 8) insights.push({ cls: 'warn', text: `📐 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — monitor for creep.` });
+  else insights.push({ cls: '', text: `✅ Max tilt stayed low (${maxTilt.toFixed(1)}°) — slope geometry is stable.` });
+
+  // Volatility (std dev)
+  const mean = pts.reduce((a, b) => a + b.m, 0) / pts.length;
+  const std = Math.sqrt(pts.reduce((a, b) => a + Math.pow(b.m - mean, 2), 0) / pts.length);
+  insights.push({
+    cls: std > 15 ? 'warn' : '',
+    text: `📊 Volatility (σ): ${std.toFixed(1)}% moisture — ${std > 15 ? 'choppy readings' : std > 5 ? 'moderate noise' : 'very steady'}.`
+  });
+
+  // Tilt trend
+  const deltaT = pts[pts.length - 1].ti - pts[0].ti;
+  if (deltaT > 2) insights.push({ cls: 'danger', text: `⚠️ Tilt drifted +${deltaT.toFixed(1)}° over ${range} — possible ground creep/slip.` });
+  else if (deltaT < -2) insights.push({ cls: '', text: `↩️ Tilt settled back by ${deltaT.toFixed(1)}° over ${range}.` });
+
+  const ul = document.getElementById('insightList');
+  ul.innerHTML = insights.map(i => `<li class="${i.cls}">${i.text}</li>`).join('');
+
+  const cov = obj.coveredText ? ` · Covered: ${obj.coveredText}` : '';
+  document.getElementById('histNote').textContent =
+    IS_LOCAL ? `Loaded from ESP32 /api/history${cov}` : `Loaded from data.json hist.${range}${cov}`;
 }
 
-function renderRange(range) {
-  currentRange = range;
-  if (!cachedHistory || !cachedHistory[range]) {
-    document.getElementById('histNote').textContent = 'Waiting for data.json with hist...';
-    return;
-  }
-  renderRangeFromObj(range, cachedHistory[range]);
+function renderRangeFromRangeObj(range, obj) {
+  renderRange(range, obj);
+}
+
+function renderOverview(hist) {
+  const ranges = ['1h', '24h', '7d', '30d'];
+  ranges.forEach(r => {
+    const obj = hist && hist[r];
+    const avgEl = document.getElementById('ov' + r + 'Avg');
+    const subEl = document.getElementById('ov' + r + 'Sub');
+    if (!obj) {
+      avgEl.textContent = '--';
+      subEl.textContent = 'no data yet';
+      return;
+    }
+    const pts = normPoints(obj.pts || obj.points || []);
+    if (!pts.length && !obj.count) {
+      avgEl.textContent = '--';
+      subEl.textContent = '0 pts';
+      return;
+    }
+    avgEl.textContent = Number(obj.avg || 0).toFixed(1) + '%';
+    const spread = (Number(obj.max || 0) - Number(obj.min || 0)).toFixed(1);
+    subEl.textContent = `spread ${spread}% · tilt ${Number(obj.maxTilt || 0).toFixed(1)}°`;
+  });
 }
 
 function selectRange(r, ev) {
   document.querySelectorAll('.rb').forEach(b => b.classList.remove('active'));
   if (ev) ev.target.classList.add('active');
-  renderRange(r);
+  document.querySelectorAll('.range-mini').forEach(m => m.classList.toggle('active', m.dataset.r === r));
+  currentRange = r;
+  if (IS_LOCAL) {
+    fetchLocalHistory(r);
+  } else if (cachedHistory && cachedHistory[r]) {
+    renderRange(r, cachedHistory[r]);
+  } else {
+    document.getElementById('histNote').textContent = 'Waiting for data.json hist.' + r + '...';
+  }
 }
 
+async function fetchLocalHistory(range) {
+  try {
+    const r = await fetch('/api/history?range=' + range, { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    renderRange(range, d);
+  } catch (e) {
+    document.getElementById('histNote').textContent = 'Local history error: ' + e.message;
+  }
+}
+
+// ---------- MAIN DATA FETCH ----------
 async function fetchData() {
   try {
     const r = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
@@ -382,11 +931,14 @@ async function fetchData() {
     const d = await r.json();
 
     lastFetchTime = Date.now();
-    if (isOffline) { isOffline = false; document.getElementById('offlineOverlay').style.display = 'none'; }
+    if (isOffline) {
+      isOffline = false;
+      document.getElementById('offlineOverlay').style.display = 'none';
+    }
 
-    if (d.hist) {
-      cachedHistory = d.hist;
-      renderRange(currentRange);
+    // Battery session start
+    if (batterySessionStart === null && d.battery != null) {
+      batterySessionStart = { b: d.battery, t: Date.now() };
     }
 
     lastKnownBattery = d.battery !== undefined ? d.battery : 100;
@@ -400,9 +952,12 @@ async function fetchData() {
 
     if (document.activeElement !== document.getElementById('dryCal')) document.getElementById('dryCal').value = d.dryCal || 3200;
     if (document.activeElement !== document.getElementById('wetCal')) document.getElementById('wetCal').value = d.wetCal || 1300;
-    document.getElementById('statusPill').textContent = d.status || 'UNKNOWN';
-    document.getElementById('statusPill').style.background =
-      d.status === 'NORMAL' ? '#d1fae5' : (d.status === 'WARNING' ? '#fef3c7' : '#fee2e2');
+
+    const statusPill = document.getElementById('statusPill');
+    statusPill.textContent = d.status || 'UNKNOWN';
+    statusPill.classList.remove('warn', 'danger');
+    if (d.status === 'WARNING') statusPill.classList.add('warn');
+    else if (d.status === 'DANGER' || d.status === 'FAULT') statusPill.classList.add('danger');
 
     const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
     document.getElementById('accX').textContent = f(d.accX, 2);
@@ -416,38 +971,97 @@ async function fetchData() {
     document.getElementById('temp').textContent  = f(d.temp, 1);
     document.getElementById('tiltVal').textContent = f(d.tilt, 0);
 
-    setBars('bx', d.accX || 0); setBars('by', d.accY || 0); setBars('bz', d.accZ || 0);
+    setBars('bx', d.accX || 0);
+    setBars('by', d.accY || 0);
+    setBars('bz', d.accZ || 0);
 
     const s = 80 / 45, bub = document.getElementById('bubble');
+    const shine = document.getElementById('bubbleShine');
     if (d.mpuOk) {
       let dx = (d.roll || 0) * s, dy = (d.pitch || 0) * s;
-      const r = Math.hypot(dx, dy), lim = 75;
-      if (r > lim) { dx *= lim / r; dy *= lim / r; }
+      const rr = Math.hypot(dx, dy), lim = 75;
+      if (rr > lim) { dx *= lim / rr; dy *= lim / rr; }
       bub.setAttribute('cx', 100 + dx);
       bub.setAttribute('cy', 100 + dy);
+      if (shine) {
+        shine.setAttribute('cx', 100 + dx - 4);
+        shine.setAttribute('cy', 100 + dy - 4);
+      }
       bub.style.fill = d.tiltAlert ? 'var(--red)' : 'var(--green)';
-      document.getElementById('tiltTxt').textContent = d.tiltAlert ? 'TILTED' : 'level';
+      document.getElementById('tiltTxt').textContent = d.tiltAlert ? 'TILTED ⚠️' : 'level 😌';
     } else {
       bub.setAttribute('cx', 100); bub.setAttribute('cy', 100);
-      bub.style.fill = '#94a3b8'; document.getElementById('tiltTxt').textContent = 'offline';
+      if (shine) { shine.setAttribute('cx', 96); shine.setAttribute('cy', 96); }
+      bub.style.fill = '#94a3b8';
+      document.getElementById('tiltTxt').textContent = 'offline';
     }
 
+    // Live buffers for projection
+    liveMoistBuf.push(d.moisture || 0);
+    liveTiltBuf.push(d.tilt || 0);
+    if (liveMoistBuf.length > 30) { liveMoistBuf.shift(); liveTiltBuf.shift(); }
+
+    // Live chart
     chart.data.labels.push('');
     chart.data.datasets[0].data.push(d.moisture);
     chart.data.datasets[1].data.push(d.tilt);
-    if (chart.data.labels.length > 20) {
+    chart.data.datasets[2].data.push(d.moisture); // will be updated by projection
+    if (chart.data.labels.length > 25) {
       chart.data.labels.shift();
       chart.data.datasets.forEach(ds => ds.data.shift());
     }
     chart.update();
 
+    // Predictive analysis (may adjust chart projection)
     runPredictiveAnalysis(d);
+
+    // History: local mode fetch current range; remote mode uses d.hist
+    if (IS_LOCAL) {
+      fetchLocalHistory(currentRange);
+    } else if (d.hist) {
+      cachedHistory = d.hist;
+      renderOverview(d.hist);
+      if (d.hist[currentRange]) renderRange(currentRange, d.hist[currentRange]);
+    }
+
+    // Device health
+    if (d.rssi != null) {
+      document.getElementById('hRssi').textContent = d.rssi + ' dBm';
+      updateRssiBars(d.rssi);
+    }
+    if (d.freeHeap != null) {
+      document.getElementById('hHeap').textContent = d.freeHeap + ' B';
+      document.getElementById('hHeapSub').textContent =
+        d.freeHeap > 150000 ? 'plenty 🟢' : d.freeHeap > 80000 ? 'okay 🟡' : 'low 🔴';
+    }
+    if (d.uptime != null) {
+      document.getElementById('hUptime').textContent = fmtDur(d.uptime);
+      document.getElementById('hUptimeSub').textContent = 'since boot';
+    }
+    if (d.raw != null) {
+      document.getElementById('hRaw').textContent = d.raw;
+      document.getElementById('hRawSub').textContent = `dry ${d.dryCal || '--'} / wet ${d.wetCal || '--'}`;
+    }
+    if (d.epoch) {
+      const ed = new Date(d.epoch * 1000);
+      document.getElementById('hEpoch').textContent = ed.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      document.getElementById('hEpochSub').textContent = d.epoch > 1700000000 ? 'NTP synced ✅' : 'not synced';
+    }
+    if (batterySessionStart && Date.now() - batterySessionStart.t > 60000) {
+      const hrs = (Date.now() - batterySessionStart.t) / 3600000;
+      const drop = batterySessionStart.b - lastKnownBattery;
+      const drain = drop / hrs;
+      document.getElementById('hDrain').textContent = (drain >= 0 ? drain.toFixed(2) : '0.00') + '%/h';
+      document.getElementById('hDrainSub').textContent = drop > 0 ? `dropped ${drop.toFixed(1)}%` : 'steady';
+    }
+
   } catch (e) {
     console.error(e);
   }
   setTimeout(fetchData, 30000);
 }
 
+// ---------- COMMANDS ----------
 async function saveSettings() {
   const token = document.getElementById('ghToken').value.trim();
   if (!token) { alert("Please enter your GitHub Token to send commands."); return; }
@@ -493,7 +1107,153 @@ async function saveSettings() {
   btn.textContent = "Apply Settings to ESP32";
 }
 
+// ---------- SILENT FX CANVAS (RAIN / BUBBLES / CONFETTI) ----------
+const fxCanvas = document.getElementById('fxCanvas');
+const fxCtx = fxCanvas.getContext('2d');
+let fxMode = 'safe';
+let particles = [];
+let rainAmount = 0;
+let confetti = [];
+
+function resizeFx() {
+  fxCanvas.width = window.innerWidth;
+  fxCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeFx);
+resizeFx();
+
+function setFxMode(risk, moisture, mRate, vibration) {
+  if (risk >= 75) fxMode = 'danger';
+  else if (risk >= 40) fxMode = 'warn';
+  else fxMode = 'safe';
+
+  if (vibration > 1.2) fxMode = 'shake';
+
+  // rain amount based on moisture + rate
+  rainAmount = Math.max(0, Math.min(1, ((moisture || 0) / 100) * 0.7 + Math.max(0, mRate * 20)));
+}
+
+function spawnConfetti() {
+  const colors = ['#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6', '#ec4899'];
+  for (let i = 0; i < 60; i++) {
+    confetti.push({
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      vx: (Math.random() - 0.5) * 14,
+      vy: (Math.random() - 0.5) * 14,
+      life: 80 + Math.random() * 40,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      size: 4 + Math.random() * 5,
+      rot: Math.random() * Math.PI
+    });
+  }
+}
+
+function initSafeParticles() {
+  particles = [];
+  for (let i = 0; i < 28; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 2 + Math.random() * 4,
+      vy: -0.25 - Math.random() * 0.4,
+      vx: (Math.random() - 0.5) * 0.4,
+      phase: Math.random() * Math.PI * 2,
+      emoji: Math.random() > 0.7 ? (Math.random() > 0.5 ? '🍃' : '✨') : null
+    });
+  }
+}
+initSafeParticles();
+
+let rainDrops = [];
+for (let i = 0; i < 160; i++) {
+  rainDrops.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    len: 8 + Math.random() * 12,
+    spd: 6 + Math.random() * 8
+  });
+}
+
+function drawFx() {
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+  // Rain when wet / danger
+  if (rainAmount > 0.08) {
+    fxCtx.strokeStyle = fxMode === 'danger' ? 'rgba(239,68,68,0.35)' : 'rgba(14,165,233,0.3)';
+    fxCtx.lineWidth = 1.4;
+    const activeDrops = Math.floor(rainDrops.length * rainAmount);
+    for (let i = 0; i < activeDrops; i++) {
+      const d = rainDrops[i];
+      fxCtx.beginPath();
+      fxCtx.moveTo(d.x, d.y);
+      fxCtx.lineTo(d.x - 2, d.y + d.len);
+      fxCtx.stroke();
+      d.y += d.spd;
+      d.x -= 0.6;
+      if (d.y > fxCanvas.height) {
+        d.y = -15;
+        d.x = Math.random() * fxCanvas.width;
+      }
+    }
+  }
+
+  // Safe floating bubbles/leaves
+  if (fxMode === 'safe') {
+    for (const p of particles) {
+      p.phase += 0.02;
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(p.phase) * 0.4;
+      if (p.y < -20) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; }
+
+      if (p.emoji) {
+        fxCtx.font = (p.r * 4) + 'px serif';
+        fxCtx.globalAlpha = 0.35;
+        fxCtx.fillText(p.emoji, p.x, p.y);
+        fxCtx.globalAlpha = 1;
+      } else {
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fxCtx.fillStyle = 'rgba(16,185,129,0.18)';
+        fxCtx.fill();
+      }
+    }
+  }
+
+  // Confetti bursts
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.vy += 0.35;
+    c.vx *= 0.99;
+    c.life--;
+    c.rot += 0.15;
+
+    fxCtx.save();
+    fxCtx.translate(c.x, c.y);
+    fxCtx.rotate(c.rot);
+    fxCtx.fillStyle = c.color;
+    fxCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 1.4);
+    fxCtx.restore();
+
+    if (c.life <= 0 || c.y > fxCanvas.height + 30) confetti.splice(i, 1);
+  }
+
+  requestAnimationFrame(drawFx);
+}
+
+// Overview mini-card click
+document.querySelectorAll('.range-mini').forEach(el => {
+  el.addEventListener('click', () => {
+    selectRange(el.dataset.r);
+    document.querySelectorAll('.rb').forEach(b => b.classList.toggle('active', b.dataset.r === el.dataset.r));
+  });
+});
+
+// ---------- BOOT ----------
 initCharts();
+drawFx();
 fetchData();
 </script>
 </body>
