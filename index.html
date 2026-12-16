@@ -9,133 +9,70 @@
   :root {
     --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0; --text:#064e3b; --muted:#047857;
     --green:#10b981; --red:#ef4444; --yellow:#f59e0b; --blue:#0ea5e9; --purple:#8b5cf6;
-    --orange:#f97316;
+    --orange:#f97316; --slate:#64748b;
   }
   * { box-sizing:border-box; }
   body {
-    margin:0; font-family:system-ui, sans-serif; color:var(--text);
+    margin:0; font-family:system-ui, -apple-system, sans-serif; color:var(--text);
     background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 55%,#bbf7d0 100%);
-    min-height:100vh; padding:20px; overflow-x:hidden;
+    min-height:100vh; padding:0 20px 40px;
+    overflow-x:hidden;
   }
   #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
-  .wrap { max-width:1250px; margin:0 auto; position:relative; z-index:1; transition:transform .08s; }
-  .wrap.shake { animation:quake .25s infinite; }
-  @keyframes quake {
-    0% { transform:translate(0,0) rotate(0deg); }
-    25% { transform:translate(-2px,1px) rotate(-.2deg); }
-    50% { transform:translate(2px,-1px) rotate(.2deg); }
-    75% { transform:translate(-1px,2px) rotate(-.1deg); }
-    100% { transform:translate(1px,-2px) rotate(.1deg); }
+
+  /* ============ STICKY TOP BAR ============ */
+  .sticky-bar {
+    position:sticky; top:0; z-index:100;
+    margin:0 -20px 20px; padding:10px 20px 0;
+    background:rgba(240,253,244,.85);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(187,247,208,.6);
   }
-  header {
+  .topbar {
+    max-width:1250px; margin:0 auto;
     display:flex; justify-content:space-between; align-items:center;
-    background:var(--card); padding:16px 22px; border-radius:18px;
-    box-shadow:0 6px 24px -4px rgba(16,185,129,0.18);
-    border:2px solid var(--border); margin-bottom:20px;
+    gap:12px; padding:10px 14px;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:0 4px 16px -4px rgba(16,185,129,.15);
+    border:1.5px solid var(--border);
     position:relative; overflow:hidden;
   }
-  header::after {
+  .topbar::after {
     content:""; position:absolute; inset:0;
-    background:linear-gradient(120deg,transparent 30%,rgba(16,185,129,.08) 50%,transparent 70%);
+    background:linear-gradient(120deg,transparent 30%,rgba(16,185,129,.06) 50%,transparent 70%);
     animation:sheen 4s linear infinite; pointer-events:none;
   }
   @keyframes sheen { 0% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
-  h1 { margin:0; font-size:1.35rem; display:flex; align-items:center; gap:8px; }
-  h3 { margin-top:0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+
+  .brand { display:flex; align-items:center; gap:12px; }
   .mascot {
-    display:inline-block; font-size:34px; transition:transform .4s;
+    display:inline-block; font-size:30px;
     animation:bob 2.4s ease-in-out infinite;
+    transition:transform .4s;
   }
-  @keyframes bob {
-    0%,100% { transform:translateY(0) rotate(-4deg); }
-    50% { transform:translateY(-6px) rotate(4deg); }
-  }
+  @keyframes bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-5px) rotate(4deg); } }
   .mascot.scared { animation:wiggle .18s infinite; }
-  @keyframes wiggle {
-    0%,100% { transform:rotate(-12deg) scale(1.1); }
-    50% { transform:rotate(12deg) scale(1.15); }
-  }
-  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:18px; }
-  .card {
-    background:var(--card); border:2px solid var(--border); border-radius:20px; padding:20px;
-    box-shadow:0 6px 22px -4px rgba(16,185,129,0.14);
-    transition:transform .25s, box-shadow .25s;
-    animation:floatCard 6s ease-in-out infinite;
-  }
-  .card:nth-child(2n) { animation-delay:-2s; }
-  .card:nth-child(3n) { animation-delay:-4s; }
-  @keyframes floatCard {
-    0%,100% { transform:translateY(0); }
-    50% { transform:translateY(-2px); }
-  }
-  .card:hover { transform:translateY(-4px) scale(1.005); box-shadow:0 12px 30px -6px rgba(16,185,129,.22); }
-  .c3 { grid-column:span 3; } .c4 { grid-column:span 4; }
-  .c6 { grid-column:span 6; } .c8 { grid-column:span 8; } .c12 { grid-column:span 12; }
-  @media(max-width:1020px){ .c3,.c4,.c6,.c8 { grid-column:span 12; } }
+  @keyframes wiggle { 0%,100% { transform:rotate(-12deg) scale(1.1); } 50% { transform:rotate(12deg) scale(1.15); } }
+  .brand h1 { margin:0; font-size:1.15rem; line-height:1.1; }
+  .brand .sub { font-size:.72rem; color:var(--muted); margin-top:2px; }
 
-  .kv { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #e2e8f0; font-size:.85rem; color:var(--muted); }
-  .kv b { color:var(--text); }
-  .stat-box {
-    background:#f0fdf4; border:1px solid var(--border); border-radius:12px;
-    padding:12px; text-align:center; flex:1; min-width:96px;
-    transition:transform .2s, background-color .3s;
+  .topmetrics { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .risk-mini {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 12px; border-radius:99px;
+    font-weight:800; font-size:.78rem;
+    background:#dcfce7; color:#065f46;
+    border:1.5px solid #bbf7d0;
+    transition:.3s;
   }
-  .stat-box:hover { transform:scale(1.05) rotate(-1deg); }
-  .stat-box span { display:block; font-size:.7rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.4px; }
-  .stat-box b { font-size:1.2rem; color:var(--text); display:block; margin-top:2px; transition:color .2s, transform .2s; }
-  .stat-box b.flash { animation:flashVal .6s; }
-  @keyframes flashVal {
-    0% { color:var(--green); transform:scale(1.3); }
-    100% { color:var(--text); transform:scale(1); }
-  }
-  .stat-box small { font-size:.68rem; color:var(--muted); }
-
-  .axis { display:grid; grid-template-columns:22px 1fr 56px; gap:8px; align-items:center; margin:6px 0; font-size:.8rem; color:var(--muted); }
-  .axbar { height:9px; border-radius:5px; background:#e2e8f0; position:relative; overflow:hidden; }
-  .axbar i { position:absolute; top:0; bottom:0; background:linear-gradient(90deg,var(--blue),var(--green)); border-radius:5px; transition:.35s; }
-  .axbar:after { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(0,0,0,.15); }
-  .axis b { color:var(--text); text-align:right; font-weight:600; }
-
-  .level { max-width:190px; margin:0 auto; position:relative; }
-  .level svg { width:100%; display:block; }
-  #bubble { transition:cx .45s cubic-bezier(.34,1.56,.64,1), cy .45s cubic-bezier(.34,1.56,.64,1), fill .3s; filter:drop-shadow(0 2px 4px rgba(16,185,129,.4)); }
-  .tiltbig { text-align:center; margin-top:8px; font-weight:700; font-size:1.1rem; }
-  .tiltbig small { display:block; color:var(--muted); font-weight:500; font-size:.75rem; margin-top:2px; }
-
-  input[type=number], input[type=password], input[type=text] {
-    width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); margin-top:4px;
-    transition:border-color .2s, box-shadow .2s;
-  }
-  input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
-  button {
-    background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:0; border-radius:10px;
-    padding:10px 16px; font-weight:700; cursor:pointer; width:100%; margin-top:10px;
-    transition:transform .15s, box-shadow .2s;
-  }
-  button:hover { transform:translateY(-2px) scale(1.02); box-shadow:0 6px 16px rgba(16,185,129,.35); }
-  button:active { transform:scale(.97); }
-  button.secondary { background:linear-gradient(135deg,#64748b,#94a3b8); }
-  button.danger-btn { background:linear-gradient(135deg,#dc2626,#ef4444); }
-  button.warn-btn { background:linear-gradient(135deg,#d97706,#f59e0b); }
-  button.ghost { background:#fff; color:var(--text); border:1.5px solid var(--border); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .toggle { display:flex; align-items:center; gap:10px; margin:10px 0; font-weight:600; font-size:.88rem; }
-  input[type=checkbox] { width:20px; height:20px; accent-color:#10b981; cursor:pointer; }
-  .toggle input[type=checkbox]:disabled { opacity:.4; }
-
-  #statusPill { padding:6px 14px; border-radius:999px; font-weight:800; font-size:.76rem; background:#d1fae5; color:#065f46; transition:.3s; }
-  #statusPill.warn { background:#fef3c7; color:#92400e; }
-  #statusPill.danger { background:#fee2e2; color:#991b1b; animation:pulsePill .7s infinite; }
-  @keyframes pulsePill { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
-  #batteryPill {
-    padding:6px 14px; border-radius:999px; font-weight:700; font-size:.78rem;
-    background:#e0f2fe; color:#0369a1; display:flex; gap:5px; align-items:center;
-    animation:batteryBob 2s ease-in-out infinite;
-  }
-  @keyframes batteryBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  .risk-mini.warn { background:#fef3c7; color:#92400e; border-color:#fde68a; }
+  .risk-mini.danger { background:#fee2e2; color:#991b1b; border-color:#fecaca; animation:pulsePill .8s infinite; }
+  @keyframes pulsePill { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
 
   #liveBadge {
-    padding:6px 14px; border-radius:999px; font-weight:800; font-size:.72rem;
+    padding:5px 12px; border-radius:99px; font-weight:800; font-size:.7rem;
     background:#e2e8f0; color:#475569; transition:.3s;
     display:flex; align-items:center; gap:6px;
   }
@@ -148,6 +85,266 @@
     50% { transform:scale(1.3); box-shadow:0 0 0 8px rgba(16,185,129,0); }
   }
 
+  #batteryPill {
+    padding:5px 12px; border-radius:99px; font-weight:700; font-size:.76rem;
+    background:#e0f2fe; color:#0369a1; display:flex; gap:5px; align-items:center;
+    animation:batteryBob 2s ease-in-out infinite;
+  }
+  @keyframes batteryBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  #statusPill {
+    padding:5px 12px; border-radius:99px; font-weight:800; font-size:.72rem;
+    background:#d1fae5; color:#065f46; transition:.3s;
+  }
+  #statusPill.warn { background:#fef3c7; color:#92400e; }
+  #statusPill.danger { background:#fee2e2; color:#991b1b; animation:pulsePill .7s infinite; }
+
+  /* ============ TAB NAV ============ */
+  .tabnav {
+    max-width:1250px; margin:10px auto 0;
+    display:flex; gap:4px; padding:0;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabnav::-webkit-scrollbar { display:none; }
+  .tabnav button {
+    flex:1; min-width:130px;
+    padding:11px 16px;
+    border:0; background:transparent;
+    font-weight:700; font-size:.85rem; cursor:pointer;
+    color:var(--muted);
+    border-bottom:3px solid transparent;
+    transition:.2s;
+    position:relative;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    white-space:nowrap;
+  }
+  .tabnav button:hover { color:var(--text); background:rgba(16,185,129,.06); }
+  .tabnav button.active {
+    color:var(--text);
+    border-bottom-color:var(--green);
+  }
+  .tabnav button .tab-icon { font-size:1.05rem; }
+  #alertTabBadge {
+    display:none;
+    background:var(--red); color:#fff;
+    font-size:.66rem; font-weight:800;
+    min-width:18px; height:18px;
+    padding:0 5px;
+    border-radius:9px;
+    align-items:center; justify-content:center;
+    animation:pulsePill 1s infinite;
+  }
+
+  /* ============ TAB PANELS ============ */
+  .wrap { max-width:1250px; margin:20px auto 0; position:relative; z-index:1; transition:transform .08s; }
+  .wrap.shake { animation:quake .25s infinite; }
+  @keyframes quake {
+    0% { transform:translate(0,0) rotate(0deg); }
+    25% { transform:translate(-2px,1px) rotate(-.2deg); }
+    50% { transform:translate(2px,-1px) rotate(.2deg); }
+    75% { transform:translate(-1px,2px) rotate(-.1deg); }
+    100% { transform:translate(1px,-2px) rotate(.1deg); }
+  }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; animation:fadeUp .35s ease-out; }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(8px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* ============ CARD GRID ============ */
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+  .card {
+    background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:18px;
+    box-shadow:0 4px 18px -4px rgba(16,185,129,0.12);
+    transition:transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .card:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px -6px rgba(16,185,129,0.2);
+    border-color:#86efac;
+  }
+  .c3 { grid-column:span 3; } .c4 { grid-column:span 4; }
+  .c5 { grid-column:span 5; } .c6 { grid-column:span 6; }
+  .c7 { grid-column:span 7; } .c8 { grid-column:span 8; } .c12 { grid-column:span 12; }
+  @media(max-width:1020px){
+    .c3, .c4, .c5, .c6, .c7, .c8 { grid-column:span 12; }
+  }
+
+  /* ============ CARD HEADER ============ */
+  .card-hdr {
+    display:flex; justify-content:space-between; align-items:center;
+    margin:0 0 12px; padding-bottom:10px;
+    border-bottom:1px solid #f1f5f9;
+    gap:10px; flex-wrap:wrap;
+  }
+  .card-hdr h3 { margin:0; font-size:1rem; display:flex; align-items:center; gap:8px; }
+  .card-hdr .icon { font-size:1.15rem; }
+  .card-hdr .meta { font-size:.74rem; color:var(--muted); font-weight:600; }
+
+  /* ============ COMMON UI ============ */
+  .kv { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #e2e8f0; font-size:.85rem; color:var(--muted); }
+  .kv b { color:var(--text); }
+  .kv:last-child { border-bottom:0; }
+  .stat-box {
+    background:#f0fdf4; border:1px solid var(--border); border-radius:11px;
+    padding:11px 12px; text-align:center; flex:1; min-width:92px;
+    transition:transform .2s, background-color .3s;
+  }
+  .stat-box:hover { transform:scale(1.04) rotate(-1deg); }
+  .stat-box span { display:block; font-size:.68rem; color:var(--muted); text-transform:uppercase; font-weight:800; letter-spacing:.4px; }
+  .stat-box b { font-size:1.15rem; color:var(--text); display:block; margin-top:2px; transition:color .2s, transform .2s; }
+  .stat-box b.flash { animation:flashVal .6s; }
+  @keyframes flashVal { 0% { color:var(--green); transform:scale(1.25); } 100% { color:var(--text); transform:scale(1); } }
+  .stat-box small { font-size:.66rem; color:var(--muted); display:block; margin-top:2px; }
+  .row-flex { display:flex; gap:10px; flex-wrap:wrap; }
+
+  .axis { display:grid; grid-template-columns:22px 1fr 56px; gap:8px; align-items:center; margin:6px 0; font-size:.8rem; color:var(--muted); }
+  .axbar { height:9px; border-radius:5px; background:#e2e8f0; position:relative; overflow:hidden; }
+  .axbar i { position:absolute; top:0; bottom:0; background:linear-gradient(90deg,var(--blue),var(--green)); border-radius:5px; transition:.35s; }
+  .axbar:after { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(0,0,0,.15); }
+  .axis b { color:var(--text); text-align:right; font-weight:600; }
+
+  .level { max-width:180px; margin:0 auto; position:relative; }
+  .level svg { width:100%; display:block; }
+  #bubble { transition:cx .45s cubic-bezier(.34,1.56,.64,1), cy .45s cubic-bezier(.34,1.56,.64,1), fill .3s; filter:drop-shadow(0 2px 4px rgba(16,185,129,.4)); }
+  .tiltbig { text-align:center; margin-top:6px; font-weight:700; font-size:1.05rem; }
+  .tiltbig small { display:block; color:var(--muted); font-weight:500; font-size:.74rem; margin-top:2px; }
+
+  input[type=number], input[type=password], input[type=text] {
+    width:100%; padding:8px; border-radius:8px; border:1.5px solid var(--border); margin-top:4px;
+    transition:border-color .2s, box-shadow .2s; font-family:inherit;
+  }
+  input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  button {
+    background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:0; border-radius:9px;
+    padding:9px 16px; font-weight:700; cursor:pointer; width:100%; margin-top:8px;
+    transition:transform .15s, box-shadow .2s; font-family:inherit;
+  }
+  button:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(16,185,129,.35); }
+  button:active { transform:scale(.97); }
+  button.secondary { background:linear-gradient(135deg,#64748b,#94a3b8); }
+  button.danger-btn { background:linear-gradient(135deg,#dc2626,#ef4444); }
+  button.warn-btn { background:linear-gradient(135deg,#d97706,#f59e0b); }
+  button.ghost { background:#fff; color:var(--text); border:1.5px solid var(--border); }
+  button.ghost:hover { background:#f0fdf4; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .toggle { display:flex; align-items:center; gap:10px; margin:9px 0; font-weight:600; font-size:.86rem; cursor:pointer; }
+  input[type=checkbox] { width:18px; height:18px; accent-color:#10b981; cursor:pointer; }
+
+  /* ============ RISK CARD ============ */
+  .risk-hero {
+    background:linear-gradient(135deg,#fffbeb,#fef3c7);
+    border-color:#fde68a;
+  }
+  .risk-hero:hover { border-color:#fcd34d; }
+  .risk-num { font-size:2.6rem; font-weight:900; color:var(--text); line-height:1; }
+  .risk-num small { font-size:1.1rem; color:var(--muted); font-weight:600; }
+  .bounce-num { display:inline-block; transition:transform .2s; }
+  .bounce-num.pop { animation:popNum .35s; }
+  @keyframes popNum { 0% { transform:scale(1); } 50% { transform:scale(1.35) rotate(4deg); } 100% { transform:scale(1); } }
+
+  .risk-bar { height:20px; background:#e2e8f0; border-radius:11px; overflow:hidden; margin-top:10px; position:relative; }
+  .risk-fill { height:100%; width:0%; transition:width .6s cubic-bezier(.34,1.56,.64,1), background-color .5s; position:relative; }
+  .risk-fill::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+    animation:sheen 2s linear infinite;
+  }
+
+  .vector-row { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:.78rem; }
+  .vector-row span.lbl { width:78px; color:var(--muted); font-weight:700; }
+  .vector-bar { flex:1; height:9px; background:#e2e8f0; border-radius:5px; overflow:hidden; }
+  .vector-bar i { display:block; height:100%; width:0%; transition:width .5s; border-radius:5px; }
+  .vector-row b { width:44px; text-align:right; font-size:.76rem; }
+
+  .fun-ticker {
+    font-size:.76rem; color:var(--muted); background:#ecfdf5; border:1px dashed var(--border);
+    border-radius:9px; padding:7px 11px; margin-top:10px; min-height:30px;
+    transition:.3s; font-weight:600;
+  }
+
+  /* ============ RANGE UI ============ */
+  .range-btns { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .rb {
+    padding:7px 14px; border-radius:9px; border:1.5px solid var(--border);
+    background:#fff; cursor:pointer; font-weight:700; font-size:.78rem; color:var(--text);
+    width:auto; margin:0; transition:.2s;
+  }
+  .rb.active { background:var(--green); color:#fff; border-color:var(--green); transform:scale(1.03); }
+  .rb:hover { background:#ecfdf5; }
+  .rb.active:hover { background:var(--green); }
+
+  .range-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media(max-width:800px){ .range-grid { grid-template-columns:repeat(2,1fr); } }
+  .range-mini {
+    border:1.5px solid var(--border); border-radius:11px; padding:11px; text-align:center;
+    background:#f8fffb; cursor:pointer; transition:.2s;
+  }
+  .range-mini:hover { transform:translateY(-2px); border-color:var(--green); box-shadow:0 4px 12px -4px rgba(16,185,129,.25); }
+  .range-mini.active { background:#dcfce7; border-color:var(--green); box-shadow:0 0 0 2px rgba(16,185,129,.2); }
+  .range-mini h4 { margin:0 0 4px; font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+  .range-mini b { font-size:1.05rem; display:block; color:var(--text); }
+  .range-mini small { font-size:.66rem; color:var(--muted); display:block; margin-top:2px; }
+
+  .insight-list { list-style:none; padding:0; margin:10px 0 0; }
+  .insight-list li {
+    padding:7px 10px; margin-bottom:5px; background:#f0fdf4; border-left:3px solid var(--green);
+    border-radius:7px; font-size:.78rem; line-height:1.35;
+  }
+  .insight-list li.warn { background:#fffbeb; border-left-color:var(--yellow); }
+  .insight-list li.danger { background:#fef2f2; border-left-color:var(--red); }
+
+  /* ============ ALERT PANEL ============ */
+  .alert-thresholds { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media(max-width:520px){ .alert-thresholds { grid-template-columns:1fr; } }
+  .alert-thresholds label { font-size:.7rem; color:var(--muted); font-weight:800; display:block; margin-bottom:3px; text-transform:uppercase; letter-spacing:.3px; }
+  .alert-thresholds input { font-size:.85rem; padding:7px; }
+
+  .alert-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .alert-row button { flex:1; min-width:100px; margin-top:0; }
+
+  #alertHistory {
+    max-height:220px; overflow-y:auto; margin-top:8px;
+    border:1px solid var(--border); border-radius:10px; background:#fff; padding:8px;
+  }
+  #alertHistory .entry {
+    font-size:.74rem; padding:6px 9px; margin-bottom:4px; border-radius:7px;
+    display:flex; justify-content:space-between; gap:8px; align-items:center;
+  }
+  .entry.info { background:#e0f2fe; }
+  .entry.watch { background:#fef9c3; }
+  .entry.warn { background:#fef3c7; }
+  .entry.danger { background:#fee2e2; color:#991b1b; font-weight:600; }
+  .entry.critical { background:#fca5a5; color:#7f1d1d; font-weight:800; animation:pulsePill 1s infinite; }
+  .entry small { color:var(--muted); font-size:.66rem; }
+  .empty-msg { font-size:.76rem; color:var(--muted); text-align:center; padding:12px; font-style:italic; }
+
+  .snooze-banner {
+    background:#fef9c3; border:1.5px solid #fde047; border-radius:9px;
+    padding:7px 11px; font-size:.78rem; font-weight:600; color:#713f12;
+    display:none; margin-top:10px;
+  }
+  .snooze-banner.show { display:block; }
+
+  #notifStatus {
+    font-size:.7rem; color:var(--muted); padding:4px 8px;
+    background:#f1f5f9; border-radius:6px; display:inline-block; margin-top:6px;
+  }
+  #notifStatus.granted { background:#dcfce7; color:#065f46; }
+  #notifStatus.denied { background:#fee2e2; color:#991b1b; }
+
+  /* ============ HEALTH BARS ============ */
+  .health-bars { display:flex; gap:3px; align-items:flex-end; height:16px; }
+  .health-bars i { width:5px; background:#cbd5e1; border-radius:2px; transition:.3s; }
+  .health-bars i.on { background:var(--green); }
+
+  /* ============ DEVICE INFO ============ */
+  .device-meta { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:.8rem; }
+  .device-meta dt { color:var(--muted); font-weight:700; }
+  .device-meta dd { margin:0; text-align:right; font-weight:600; }
+
+  /* ============ OVERLAYS ============ */
   #offlineOverlay {
     position:fixed; inset:0; background:rgba(255,255,255,.9); backdrop-filter:blur(5px);
     z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -162,141 +359,33 @@
   #evacOverlay h1 { font-size:3.5rem; margin:0 0 20px; text-transform:uppercase; animation:pulse 0.8s infinite; }
   @keyframes pulse { 0%,100% { transform:scale(1) rotate(-1deg); } 50% { transform:scale(1.08) rotate(1deg); } }
 
-  .risk-bar { height:22px; background:#e2e8f0; border-radius:12px; overflow:hidden; margin-top:10px; position:relative; }
-  .risk-fill { height:100%; width:0%; transition:width .6s cubic-bezier(.34,1.56,.64,1), background-color .5s; position:relative; }
-  .risk-fill::after {
-    content:""; position:absolute; inset:0;
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
-    animation:sheen 2s linear infinite;
-  }
-
-  .vector-row { display:flex; align-items:center; gap:8px; margin:7px 0; font-size:.78rem; }
-  .vector-row span.lbl { width:74px; color:var(--muted); font-weight:700; }
-  .vector-bar { flex:1; height:10px; background:#e2e8f0; border-radius:6px; overflow:hidden; }
-  .vector-bar i { display:block; height:100%; width:0%; transition:width .5s; border-radius:6px; }
-  .vector-row b { width:44px; text-align:right; font-size:.76rem; }
-
-  .range-btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  .rb {
-    padding:8px 16px; border-radius:10px; border:1.5px solid var(--border);
-    background:#fff; cursor:pointer; font-weight:700; font-size:.8rem; color:var(--text);
-    width:auto; margin:0; transition:.2s;
-  }
-  .rb.active { background:var(--green); color:#fff; border-color:var(--green); transform:scale(1.05); }
-  .rb:hover { background:#ecfdf5; }
-  .rb.active:hover { background:var(--green); }
-
-  .range-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
-  @media(max-width:800px){ .range-grid { grid-template-columns:repeat(2,1fr); } }
-  .range-mini {
-    border:1.5px solid var(--border); border-radius:12px; padding:10px; text-align:center;
-    background:#f8fffb; cursor:pointer; transition:.2s;
-  }
-  .range-mini:hover { transform:translateY(-2px); border-color:var(--green); }
-  .range-mini.active { background:#dcfce7; border-color:var(--green); box-shadow:0 0 0 2px rgba(16,185,129,.2); }
-  .range-mini h4 { margin:0 0 4px; font-size:.78rem; color:var(--muted); text-transform:uppercase; }
-  .range-mini b { font-size:1.05rem; display:block; }
-  .range-mini small { font-size:.68rem; color:var(--muted); }
-
-  .insight-list { list-style:none; padding:0; margin:10px 0 0; }
-  .insight-list li {
-    padding:7px 10px; margin-bottom:6px; background:#f0fdf4; border-left:4px solid var(--green);
-    border-radius:8px; font-size:.8rem; line-height:1.35;
-  }
-  .insight-list li.warn { background:#fffbeb; border-left-color:var(--yellow); }
-  .insight-list li.danger { background:#fef2f2; border-left-color:var(--red); }
-
-  .fun-ticker {
-    font-size:.78rem; color:var(--muted); background:#ecfdf5; border:1px dashed var(--border);
-    border-radius:10px; padding:8px 12px; margin-top:10px; min-height:34px;
-    transition:.3s; font-weight:600;
-  }
-
-  .bounce-num { display:inline-block; transition:transform .2s; }
-  .bounce-num.pop { animation:popNum .35s; }
-  @keyframes popNum { 0% { transform:scale(1); } 50% { transform:scale(1.35) rotate(4deg); } 100% { transform:scale(1); } }
-
-  .health-bars { display:flex; gap:3px; align-items:flex-end; height:16px; }
-  .health-bars i { width:5px; background:#cbd5e1; border-radius:2px; transition:.3s; }
-  .health-bars i.on { background:var(--green); }
-
-  canvas { max-width:100%; }
-  .note { font-size:.75rem; color:var(--muted); margin-top:6px; }
-
-  /* ALERT PANEL */
-  #alertPanel {
-    border-color:#fecaca; background:linear-gradient(135deg,#fef2f2,#fff1f2);
-  }
-  .alert-thresholds {
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:10px 0;
-  }
-  .alert-thresholds label { font-size:.72rem; color:var(--muted); font-weight:700; display:block; margin-bottom:3px; }
-  .alert-thresholds input { font-size:.85rem; padding:6px; }
-  .alert-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .alert-row button { flex:1; min-width:120px; }
-  #alertHistory {
-    max-height:180px; overflow-y:auto; margin-top:10px;
-    border:1px solid var(--border); border-radius:10px; background:#fff; padding:8px;
-  }
-  #alertHistory .entry {
-    font-size:.76rem; padding:5px 8px; margin-bottom:4px; border-radius:6px;
-    display:flex; justify-content:space-between; gap:8px; align-items:center;
-  }
-  .entry.info { background:#e0f2fe; }
-  .entry.watch { background:#fef9c3; }
-  .entry.warn { background:#fef3c7; }
-  .entry.danger { background:#fee2e2; color:#991b1b; font-weight:600; }
-  .entry.critical { background:#fca5a5; color:#7f1d1d; font-weight:800; animation:pulsePill 1s infinite; }
-  .entry small { color:var(--muted); font-size:.68rem; }
-  .empty-msg { font-size:.78rem; color:var(--muted); text-align:center; padding:12px; font-style:italic; }
-
-  /* TOAST */
+  /* ============ TOAST ============ */
   #toastContainer {
     position:fixed; bottom:20px; right:20px; z-index:10001;
-    display:flex; flex-direction:column; gap:8px; pointer-events:none;
-    max-width:340px;
+    display:flex; flex-direction:column; gap:8px; pointer-events:none; max-width:340px;
   }
   .toast {
     background:#fff; border-left:4px solid var(--green);
-    border-radius:10px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,.15);
-    font-size:.85rem; font-weight:600; animation:slideIn .3s ease-out;
+    border-radius:10px; padding:11px 15px; box-shadow:0 8px 24px rgba(0,0,0,.15);
+    font-size:.82rem; font-weight:600; animation:slideIn .3s ease-out;
     pointer-events:auto;
   }
   .toast.warn { border-left-color:var(--yellow); background:#fffbeb; }
   .toast.danger { border-left-color:var(--red); background:#fef2f2; color:#991b1b; }
   .toast.info { border-left-color:var(--blue); background:#eff6ff; }
   .toast.out { animation:slideOut .3s ease-in forwards; }
-  .toast small { display:block; font-weight:400; color:var(--muted); font-size:.72rem; margin-top:3px; }
+  .toast small { display:block; font-weight:400; color:var(--muted); font-size:.7rem; margin-top:3px; }
   @keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
   @keyframes slideOut { to { opacity:0; transform:translateX(30px); } }
 
-  #notifStatus {
-    font-size:.72rem; color:var(--muted); padding:4px 8px;
-    background:#f1f5f9; border-radius:6px; display:inline-block; margin-top:6px;
-  }
-  #notifStatus.granted { background:#dcfce7; color:#065f46; }
-  #notifStatus.denied { background:#fee2e2; color:#991b1b; }
-
-  details > summary {
-    cursor:pointer; font-weight:700; font-size:.9rem; padding:8px 0; user-select:none;
-    list-style:none; color:var(--text);
-  }
-  details > summary::before { content:"▶ "; display:inline-block; transition:.2s; }
-  details[open] > summary::before { transform:rotate(90deg); }
-
-  .snooze-banner {
-    background:#fef9c3; border:1.5px solid #fde047; border-radius:10px;
-    padding:8px 12px; font-size:.8rem; font-weight:600; color:#713f12;
-    margin-top:10px; display:none;
-  }
-  .snooze-banner.show { display:block; }
-
-  /* Small pulse on card when new data arrives */
   .pulse-new { animation:pulseNew .8s; }
   @keyframes pulseNew {
     0% { box-shadow:0 0 0 0 rgba(16,185,129,.7); }
     100% { box-shadow:0 0 0 24px rgba(16,185,129,0); }
   }
+
+  canvas { max-width:100%; }
+  .note { font-size:.72rem; color:var(--muted); margin-top:6px; line-height:1.4; }
 </style>
 </head>
 <body>
@@ -316,155 +405,246 @@
   <button onclick="AlertEngine.acknowledge()" class="ghost" style="width:auto; padding:10px 20px; margin-top:20px; color:#991b1b; font-weight:800;">🔇 Acknowledge (5 min)</button>
 </div>
 
-<div class="wrap" id="mainWrap">
-  <header>
-    <div style="display:flex; align-items:center; gap:14px;">
+<!-- ============ STICKY BAR ============ -->
+<div class="sticky-bar">
+  <div class="topbar">
+    <div class="brand">
       <div class="mascot" id="mascot">⛰️</div>
       <div>
-        <h1>SlopeNode Global Analytics</h1>
-        <div style="font-size:.78rem; color:var(--muted);">
-          <span id="modeTag">Auto mode</span> · <span id="liveText">Live sync</span>
-        </div>
+        <h1>SlopeNode</h1>
+        <div class="sub"><span id="modeTag">Auto mode</span> · Global Analytics</div>
       </div>
     </div>
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <div class="topmetrics">
+      <div class="risk-mini" id="riskMini">Risk <span id="riskMiniScore">0</span></div>
       <div id="liveBadge"><div class="dot"></div><span id="liveBadgeText">SYNCING</span></div>
       <div id="batteryPill">🔋 <span id="batPct">--%</span></div>
       <div id="statusPill">CONNECTING</div>
     </div>
-  </header>
+  </div>
 
-  <!-- PREDICTIVE RISK CARD -->
-  <div class="grid" style="margin-bottom:18px;">
-    <div class="card c12" id="riskCard" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); border-color:#fde68a; animation:none;">
-      <h3 style="color:#92400e;">
-        <span>Predictive Risk & Weather Analysis</span>
-        <span id="fsBadge" style="font-size:.78rem; background:#fff; padding:4px 10px; border-radius:99px; border:1px solid #fde68a; color:#92400e;">
-          Factor of Safety: --
-        </span>
-      </h3>
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:15px;">
-        <div>
-          <div style="font-size:2.7rem; font-weight:900; color:var(--text); line-height:1;">
-            <span id="riskScore" class="bounce-num">0</span><span style="font-size:1.15rem; color:var(--muted);">/100 Risk</span>
+  <div class="tabnav" id="tabnav">
+    <button data-tab="monitor" class="active"><span class="tab-icon">🎯</span> Monitor</button>
+    <button data-tab="analytics"><span class="tab-icon">📊</span> Analytics</button>
+    <button data-tab="alerts"><span class="tab-icon">🚨</span> Alerts <span id="alertTabBadge"></span></button>
+    <button data-tab="device"><span class="tab-icon">⚙️</span> Device</button>
+  </div>
+</div>
+
+<div class="wrap" id="mainWrap">
+
+  <!-- ============ TAB: MONITOR ============ -->
+  <div class="tab-panel active" id="tab-monitor">
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c12 risk-hero" id="riskCard">
+        <div class="card-hdr">
+          <h3><span class="icon">⚡</span> Predictive Risk & Weather</h3>
+          <span id="fsBadge" style="font-size:.74rem; background:#fff; padding:4px 10px; border-radius:99px; border:1px solid #fde68a; color:#92400e; font-weight:700;">Factor of Safety: --</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:15px;">
+          <div>
+            <div class="risk-num"><span id="riskScore" class="bounce-num">0</span><small>/100 Risk</small></div>
+            <div id="riskText" style="font-weight:700; font-size:.95rem; color:var(--green); margin-top:5px;">Stable</div>
           </div>
-          <div id="riskText" style="font-weight:700; font-size:1rem; color:var(--green); margin-top:5px;">Stable</div>
+          <div style="border-left:2px solid #fde68a; padding-left:14px; min-width:170px;">
+            <div style="font-size:.72rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Weather (VWC Rate)</div>
+            <div style="font-size:1.05rem; font-weight:800; color:var(--blue);" id="rainPrediction">Analyzing...</div>
+            <div style="font-size:.68rem; color:var(--muted);" id="vwcText">VWC: --</div>
+          </div>
+          <div style="border-left:2px solid #fde68a; padding-left:14px; min-width:170px;">
+            <div style="font-size:.72rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Projected 1h</div>
+            <div style="font-size:1rem; font-weight:800; color:var(--purple);" id="projText">--</div>
+            <div style="font-size:.68rem; color:var(--muted);" id="projSub">linear extrapolation</div>
+          </div>
+          <div style="text-align:right; min-width:160px;">
+            <div style="font-size:.72rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Time to Critical</div>
+            <div style="font-size:1.35rem; font-weight:900; color:var(--red);" id="etaText">Calculating...</div>
+            <div style="font-size:.68rem; color:var(--muted);" id="etaReason">Based on current trends</div>
+          </div>
         </div>
-        <div style="border-left:2px solid #fde68a; padding-left:15px; min-width:170px;">
-          <div style="font-size:.76rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Weather Impact (VWC Rate)</div>
-          <div style="font-size:1.15rem; font-weight:800; color:var(--blue);" id="rainPrediction">Analyzing...</div>
-          <div style="font-size:.72rem; color:var(--muted);" id="vwcText">VWC: --</div>
+        <div class="risk-bar"><div class="risk-fill" id="riskBar"></div></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; margin-top:14px;">
+          <div class="vector-row"><span class="lbl">💧 Water</span><div class="vector-bar"><i id="vWater" style="background:var(--blue)"></i></div><b id="vWaterV">0%</b></div>
+          <div class="vector-row"><span class="lbl">📐 Tilt</span><div class="vector-bar"><i id="vTilt" style="background:var(--yellow)"></i></div><b id="vTiltV">0%</b></div>
+          <div class="vector-row"><span class="lbl">📳 Vibrate</span><div class="vector-bar"><i id="vVib" style="background:var(--red)"></i></div><b id="vVibV">0%</b></div>
+          <div class="vector-row"><span class="lbl">📈 Rate</span><div class="vector-bar"><i id="vRate" style="background:var(--purple)"></i></div><b id="vRateV">0%</b></div>
         </div>
-        <div style="border-left:2px solid #fde68a; padding-left:15px; min-width:170px;">
-          <div style="font-size:.76rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Projected 1h</div>
-          <div style="font-size:1.05rem; font-weight:800; color:var(--purple);" id="projText">--</div>
-          <div style="font-size:.72rem; color:var(--muted);" id="projSub">linear extrapolation</div>
+        <div class="fun-ticker" id="funTicker">Mountain is waking up... ☕⛰️</div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c8">
+        <div class="card-hdr">
+          <h3><span class="icon">📈</span> Live Chart</h3>
+          <span class="meta">Moisture % · Tilt ° · Projection</span>
         </div>
-        <div style="text-align:right; min-width:160px;">
-          <div style="font-size:.76rem; color:var(--muted); text-transform:uppercase; font-weight:800;">Time to Critical Alert</div>
-          <div style="font-size:1.45rem; font-weight:900; color:var(--red);" id="etaText">Calculating...</div>
-          <div style="font-size:.72rem; color:var(--muted);" id="etaReason">Based on current trends</div>
+        <canvas id="liveChart" height="120"></canvas>
+        <div class="row-flex" style="margin-top:14px;">
+          <div class="stat-box"><span>Moisture Min</span><b id="sMin">--</b></div>
+          <div class="stat-box"><span>Moisture Avg</span><b id="sAvg">--</b></div>
+          <div class="stat-box"><span>Moisture Max</span><b id="sMax">--</b></div>
+          <div class="stat-box"><span>Trend</span><b id="sTrend">--</b></div>
         </div>
       </div>
 
-      <div class="risk-bar"><div class="risk-fill" id="riskBar"></div></div>
+      <div class="card c4">
+        <div class="card-hdr">
+          <h3><span class="icon">📐</span> Spirit Level</h3>
+          <span id="tiltMood" style="font-size:1.15rem">😌</span>
+        </div>
+        <div class="level">
+          <svg viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="90" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
+            <circle id="lvWarn" cx="100" cy="100" r="60" fill="none" stroke="#f59e0b" stroke-dasharray="5 5" opacity=".7"/>
+            <circle cx="100" cy="100" r="30" fill="none" stroke="#cbd5e1"/>
+            <line x1="10" y1="100" x2="190" y2="100" stroke="#cbd5e1"/>
+            <line x1="100" y1="10" x2="100" y2="190" stroke="#cbd5e1"/>
+            <circle id="bubble" cx="100" cy="100" r="14" fill="#10b981"/>
+            <circle id="bubbleShine" cx="95" cy="95" r="4" fill="rgba(255,255,255,.6)"/>
+          </svg>
+        </div>
+        <div class="tiltbig"><span id="tiltVal">--</span>&deg;<small id="tiltTxt">--</small></div>
+      </div>
+    </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:14px;">
-        <div class="vector-row"><span class="lbl">💧 Water</span><div class="vector-bar"><i id="vWater" style="background:var(--blue)"></i></div><b id="vWaterV">0%</b></div>
-        <div class="vector-row"><span class="lbl">📐 Tilt</span><div class="vector-bar"><i id="vTilt" style="background:var(--yellow)"></i></div><b id="vTiltV">0%</b></div>
-        <div class="vector-row"><span class="lbl">📳 Vibrate</span><div class="vector-bar"><i id="vVib" style="background:var(--red)"></i></div><b id="vVibV">0%</b></div>
-        <div class="vector-row"><span class="lbl">📈 Rate</span><div class="vector-bar"><i id="vRate" style="background:var(--purple)"></i></div><b id="vRateV">0%</b></div>
+    <div class="grid">
+      <div class="card c8">
+        <div class="card-hdr">
+          <h3><span class="icon">🎯</span> MPU Motion & Vibration</h3>
+          <span class="meta">MPU-6050</span>
+        </div>
+        <div class="axis"><span>X</span><div class="axbar"><i id="bx"></i></div><b id="accX">--</b></div>
+        <div class="axis"><span>Y</span><div class="axbar"><i id="by"></i></div><b id="accY">--</b></div>
+        <div class="axis"><span>Z</span><div class="axbar"><i id="bz"></i></div><b id="accZ">--</b></div>
+        <div class="kv" style="margin-top:8px">Pitch / Roll<b><span id="pitch">--</span>&deg; / <span id="roll">--</span>&deg;</b></div>
+        <div class="kv">Gyro (X,Y,Z)<b><span id="gyroX">--</span>, <span id="gyroY">--</span>, <span id="gyroZ">--</span> &deg;/s</b></div>
+        <div class="kv">Temperature<b><span id="temp">--</span> &deg;C</b></div>
+        <div class="kv" style="color:var(--red);">Instability (Vibration)<b id="vibLevel" style="color:var(--red);">--</b></div>
       </div>
 
-      <div class="fun-ticker" id="funTicker">Mountain is waking up... ☕⛰️</div>
+      <div class="card c4">
+        <div class="card-hdr">
+          <h3><span class="icon">🎛️</span> Quick Controls</h3>
+        </div>
+        <label class="toggle"><input type="checkbox" id="muteToggle">🔇 Mute Buzzer</label>
+        <label class="toggle"><input type="checkbox" id="idleToggle">😴 Force Idle Mode</label>
+        <div class="note" style="margin-top:12px;">
+          💡 Quick toggles. For calibration & GitHub setup go to
+          <a href="#" onclick="switchTab('device');return false;" style="color:var(--green); font-weight:700;">Device tab →</a>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ALERT CONTROL PANEL -->
-  <div class="grid" style="margin-bottom:18px;">
-    <div class="card c12" id="alertPanel" style="animation:none;">
-      <h3 style="color:#991b1b;">
-        <span>🚨 Alert System Configuration</span>
-        <span class="snooze-banner" id="snoozeBanner">🔇 Sound snoozed until <span id="snoozeUntil">--:--</span></span>
-      </h3>
+  <!-- ============ TAB: ANALYTICS ============ -->
+  <div class="tab-panel" id="tab-analytics">
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><span class="icon">🔭</span> Multi-Horizon Snapshot</h3>
+          <span class="meta">Click a card to focus its range</span>
+        </div>
+        <div class="range-grid" id="rangeGrid">
+          <div class="range-mini" data-r="1h"><h4>1 Hour</h4><b id="ov1hAvg">--%</b><small id="ov1hSub">avg moisture</small></div>
+          <div class="range-mini" data-r="24h"><h4>24 Hours</h4><b id="ov24hAvg">--%</b><small id="ov24hSub">avg moisture</small></div>
+          <div class="range-mini" data-r="7d"><h4>1 Week</h4><b id="ov7dAvg">--%</b><small id="ov7dSub">avg moisture</small></div>
+          <div class="range-mini" data-r="30d"><h4>1 Month</h4><b id="ov30dAvg">--%</b><small id="ov30dSub">avg moisture</small></div>
+        </div>
+      </div>
+    </div>
 
-      <details open>
-        <summary>Alert Thresholds</summary>
+    <div class="grid">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><span class="icon">📊</span> Historical Range Analysis</h3>
+          <span id="rangeCoverBadge" class="meta"></span>
+        </div>
+        <div class="range-btns">
+          <button class="rb active" data-r="1h" onclick="selectRange('1h',event)">1 Hour</button>
+          <button class="rb" data-r="24h" onclick="selectRange('24h',event)">24 Hours</button>
+          <button class="rb" data-r="7d" onclick="selectRange('7d',event)">1 Week</button>
+          <button class="rb" data-r="30d" onclick="selectRange('30d',event)">1 Month</button>
+        </div>
+        <canvas id="histChart" height="90"></canvas>
+        <div class="row-flex" style="margin-top:14px;">
+          <div class="stat-box"><span>Min Moisture</span><b id="hMin">--</b></div>
+          <div class="stat-box"><span>Avg Moisture</span><b id="hAvg">--</b></div>
+          <div class="stat-box"><span>Max Moisture</span><b id="hMax">--</b></div>
+          <div class="stat-box"><span>Max Tilt</span><b id="hTilt">--</b></div>
+          <div class="stat-box"><span>Spread</span><b id="hSpread">--</b></div>
+          <div class="stat-box"><span>Points</span><b id="hPts">--</b></div>
+        </div>
+        <h4 style="margin:14px 0 4px; font-size:.85rem; color:var(--muted);">💡 Deep Insights</h4>
+        <ul class="insight-list" id="insightList"><li>Waiting for range data...</li></ul>
+        <div class="note" id="histNote">Loading history...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAB: ALERTS ============ -->
+  <div class="tab-panel" id="tab-alerts">
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c6">
+        <div class="card-hdr">
+          <h3><span class="icon">🎚️</span> Thresholds</h3>
+        </div>
         <div class="alert-thresholds">
-          <div>
-            <label>Moisture WARN (%)</label>
-            <input type="number" id="thMoistureWarn" value="70" min="0" max="100">
-          </div>
-          <div>
-            <label>Moisture DANGER (%)</label>
-            <input type="number" id="thMoistureDanger" value="85" min="0" max="100">
-          </div>
-          <div>
-            <label>Tilt WARN (°)</label>
-            <input type="number" id="thTiltWarn" value="8" min="0" max="90" step="0.5">
-          </div>
-          <div>
-            <label>Tilt DANGER (°)</label>
-            <input type="number" id="thTiltDanger" value="15" min="0" max="90" step="0.5">
-          </div>
-          <div>
-            <label>Vibration WARN (m/s²)</label>
-            <input type="number" id="thVibWarn" value="0.8" min="0" max="10" step="0.1">
-          </div>
-          <div>
-            <label>Vibration DANGER (m/s²)</label>
-            <input type="number" id="thVibDanger" value="2.0" min="0" max="10" step="0.1">
-          </div>
-          <div>
-            <label>Battery LOW (%)</label>
-            <input type="number" id="thBatLow" value="20" min="0" max="100">
-          </div>
-          <div>
-            <label>Battery CRITICAL (%)</label>
-            <input type="number" id="thBatCrit" value="10" min="0" max="100">
-          </div>
+          <div><label>Moisture WARN (%)</label><input type="number" id="thMoistureWarn" value="70" min="0" max="100"></div>
+          <div><label>Moisture DANGER (%)</label><input type="number" id="thMoistureDanger" value="85" min="0" max="100"></div>
+          <div><label>Tilt WARN (°)</label><input type="number" id="thTiltWarn" value="8" min="0" max="90" step="0.5"></div>
+          <div><label>Tilt DANGER (°)</label><input type="number" id="thTiltDanger" value="15" min="0" max="90" step="0.5"></div>
+          <div><label>Vibration WARN (m/s²)</label><input type="number" id="thVibWarn" value="0.8" min="0" max="10" step="0.1"></div>
+          <div><label>Vibration DANGER (m/s²)</label><input type="number" id="thVibDanger" value="2.0" min="0" max="10" step="0.1"></div>
+          <div><label>Battery LOW (%)</label><input type="number" id="thBatLow" value="20" min="0" max="100"></div>
+          <div><label>Battery CRITICAL (%)</label><input type="number" id="thBatCrit" value="10" min="0" max="100"></div>
         </div>
-      </details>
+      </div>
 
-      <details open>
-        <summary>Alert Channels</summary>
-        <div class="toggle">
-          <input type="checkbox" id="chSound" checked>
-          <label for="chSound">🔊 Alarm Sound (Web Audio)</label>
+      <div class="card c6">
+        <div class="card-hdr">
+          <h3><span class="icon">📢</span> Alert Channels</h3>
         </div>
-        <div class="toggle">
-          <input type="checkbox" id="chNotify" checked>
-          <label for="chNotify">📲 Browser Notifications</label>
-        </div>
-        <div class="toggle">
-          <input type="checkbox" id="chVoice">
-          <label for="chVoice">🗣️ Voice Alerts (Speech)</label>
-        </div>
-        <div class="toggle">
-          <input type="checkbox" id="chVibrate" checked>
-          <label for="chVibrate">📳 Mobile Vibration</label>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
-          <button class="ghost" id="reqNotifBtn" onclick="AlertEngine.requestNotification()" style="flex:0 1 auto; margin:0;">🔔 Request Notification Permission</button>
+        <label class="toggle"><input type="checkbox" id="chSound" checked>🔊 Alarm Sound (Web Audio)</label>
+        <label class="toggle"><input type="checkbox" id="chNotify" checked>📲 Browser Notifications</label>
+        <label class="toggle"><input type="checkbox" id="chVoice">🗣️ Voice Alerts (Speech)</label>
+        <label class="toggle"><input type="checkbox" id="chVibrate" checked>📳 Mobile Vibration</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+          <button class="ghost" id="reqNotifBtn" onclick="AlertEngine.requestNotification()" style="flex:0 1 auto; margin:0; padding:7px 12px; font-size:.8rem;">🔔 Request Notification Permission</button>
           <span id="notifStatus">Not requested</span>
         </div>
-        <div style="font-size:.72rem; color:var(--muted); margin-top:6px;">
-          💡 Browsers require HTTPS (GitHub Pages ✅) or localhost for notifications. Local ESP32 IP over HTTP won't work for notifications, but sound + visual still works.
+        <div class="note">
+          💡 Notifications require HTTPS (GitHub Pages ✅) or localhost. On local ESP32 IP over HTTP, sound + visual still work.
         </div>
-      </details>
+      </div>
+    </div>
 
-      <details>
-        <summary>Test Alerts</summary>
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><span class="icon">🧪</span> Test & Controls</h3>
+          <span class="snooze-banner" id="snoozeBanner">🔇 Sound snoozed until <span id="snoozeUntil">--:--</span></span>
+        </div>
         <div class="alert-row">
-          <button class="ghost" onclick="AlertEngine.test('info')">ℹ️ Info</button>
-          <button class="warn-btn" onclick="AlertEngine.test('warn')">⚠️ Warning</button>
-          <button class="danger-btn" onclick="AlertEngine.test('danger')">🚨 Danger</button>
-          <button class="danger-btn" onclick="AlertEngine.test('critical')">☠️ Critical</button>
+          <button class="ghost" onclick="AlertEngine.test('info')">ℹ️ Test Info</button>
+          <button class="warn-btn" onclick="AlertEngine.test('warn')">⚠️ Test Warning</button>
+          <button class="danger-btn" onclick="AlertEngine.test('danger')">🚨 Test Danger</button>
+          <button class="danger-btn" onclick="AlertEngine.test('critical')">☠️ Test Critical</button>
         </div>
-      </details>
+        <div class="alert-row">
+          <button class="ghost" onclick="AlertEngine.acknowledge()">🔇 Snooze 5 min</button>
+          <button class="ghost" onclick="AlertEngine.saveSettings(true)">💾 Save Settings</button>
+          <button class="ghost" onclick="AlertEngine.resetDefaults()">↩️ Reset Defaults</button>
+        </div>
+      </div>
+    </div>
 
-      <details open>
-        <summary>Alert History (<span id="alertCount">0</span>)</summary>
+    <div class="grid">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><span class="icon">📜</span> Alert History</h3>
+          <span class="meta">Total: <b id="alertCount">0</b></span>
+        </div>
         <div id="alertHistory">
           <div class="empty-msg">No alerts triggered yet. All good 🌿</div>
         </div>
@@ -472,130 +652,83 @@
           <button class="secondary" onclick="AlertEngine.exportHistory()">📥 Export Log (.txt)</button>
           <button class="secondary" onclick="AlertEngine.clearHistory()">🗑️ Clear Log</button>
         </div>
-      </details>
-
-      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="ghost" onclick="AlertEngine.acknowledge()">🔇 Snooze 5 min</button>
-        <button class="ghost" onclick="AlertEngine.saveSettings(true)">💾 Save Settings</button>
-        <button class="ghost" onclick="AlertEngine.resetDefaults()">↩️ Reset Defaults</button>
       </div>
     </div>
   </div>
 
-  <!-- 4-RANGE OVERVIEW -->
-  <div class="grid" style="margin-bottom:18px;">
-    <div class="card c12" style="animation:none;">
-      <h3>Multi-Horizon Snapshot (1h · 24h · 7d · 30d)</h3>
-      <div class="range-grid" id="rangeGrid">
-        <div class="range-mini" data-r="1h"><h4>1 Hour</h4><b id="ov1hAvg">--%</b><small id="ov1hSub">avg moisture</small></div>
-        <div class="range-mini" data-r="24h"><h4>24 Hours</h4><b id="ov24hAvg">--%</b><small id="ov24hSub">avg moisture</small></div>
-        <div class="range-mini" data-r="7d"><h4>1 Week</h4><b id="ov7dAvg">--%</b><small id="ov7dSub">avg moisture</small></div>
-        <div class="range-mini" data-r="30d"><h4>1 Month</h4><b id="ov30dAvg">--%</b><small id="ov30dSub">avg moisture</small></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- LIVE CHART + CONTROLS -->
-  <div class="grid">
-    <div class="card c8">
-      <h3>Soil Moisture vs. Ground Tilt (Live + Projection)</h3>
-      <canvas id="liveChart" height="120"></canvas>
-      <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
-        <div class="stat-box"><span>Moisture Min</span><b id="sMin">--</b></div>
-        <div class="stat-box"><span>Moisture Avg</span><b id="sAvg">--</b></div>
-        <div class="stat-box"><span>Moisture Max</span><b id="sMax">--</b></div>
-        <div class="stat-box"><span>Trend</span><b id="sTrend">--</b></div>
-      </div>
-    </div>
-
-    <div class="card c4">
-      <h3>Device Controls</h3>
-      <div class="toggle"><input type="checkbox" id="muteToggle"><label for="muteToggle">🔇 Mute Buzzer</label></div>
-      <div class="toggle"><input type="checkbox" id="idleToggle"><label for="idleToggle">😴 Force Idle Mode</label></div>
-      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
-        <label style="font-size:.83rem; color:var(--muted);">Dry Calibration (Raw ADC)</label>
-        <input type="number" id="dryCal" placeholder="3200">
-        <label style="font-size:.83rem; color:var(--muted); margin-top:8px; display:block;">Wet Calibration (Raw ADC)</label>
-        <input type="number" id="wetCal" placeholder="1300">
-      </div>
-      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
-        <label style="font-size:.8rem; color:var(--muted);">GitHub Token (To send commands)</label>
-        <input type="password" id="ghToken" placeholder="ghp_...">
-        <button id="applyBtn" onclick="saveSettings()">Apply Settings to ESP32</button>
-        <div id="cmdMsg" style="font-size:.75rem; color:var(--green); margin-top:5px; text-align:center;"></div>
-      </div>
-    </div>
-
-    <div class="card c4">
-      <h3>Tilt · Spirit Level <span id="tiltMood" style="font-size:1.1rem">😌</span></h3>
-      <div class="level">
-        <svg viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="90" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
-          <circle id="lvWarn" cx="100" cy="100" r="60" fill="none" stroke="#f59e0b" stroke-dasharray="5 5" opacity=".7"/>
-          <circle cx="100" cy="100" r="30" fill="none" stroke="#cbd5e1"/>
-          <line x1="10" y1="100" x2="190" y2="100" stroke="#cbd5e1"/>
-          <line x1="100" y1="10" x2="100" y2="190" stroke="#cbd5e1"/>
-          <circle id="bubble" cx="100" cy="100" r="14" fill="#10b981"/>
-          <circle id="bubbleShine" cx="95" cy="95" r="4" fill="rgba(255,255,255,.6)"/>
-        </svg>
-      </div>
-      <div class="tiltbig"><span id="tiltVal">--</span>&deg;<small id="tiltTxt">--</small></div>
-    </div>
-
-    <div class="card c8">
-      <h3>Motion Sensor & Vibration (MPU)</h3>
-      <div class="axis"><span>X</span><div class="axbar"><i id="bx"></i></div><b id="accX">--</b></div>
-      <div class="axis"><span>Y</span><div class="axbar"><i id="by"></i></div><b id="accY">--</b></div>
-      <div class="axis"><span>Z</span><div class="axbar"><i id="bz"></i></div><b id="accZ">--</b></div>
-      <div class="kv" style="margin-top:10px">Pitch / Roll<b><span id="pitch">--</span>&deg; / <span id="roll">--</span>&deg;</b></div>
-      <div class="kv">Gyro (X,Y,Z)<b><span id="gyroX">--</span>, <span id="gyroY">--</span>, <span id="gyroZ">--</span> &deg;/s</b></div>
-      <div class="kv">Temperature<b><span id="temp">--</span> &deg;C</b></div>
-      <div class="kv" style="color:var(--red);">Instability (Vibration)<b id="vibLevel" style="color:var(--red);">--</b></div>
-    </div>
-
-    <div class="card c12">
-      <h3>
-        <span>Historical Range Analysis & Deep Insights</span>
-        <span id="rangeCoverBadge" style="font-size:.72rem; color:var(--muted); font-weight:600;"></span>
-      </h3>
-      <div class="range-btns">
-        <button class="rb active" data-r="1h" onclick="selectRange('1h',event)">1 Hour</button>
-        <button class="rb" data-r="24h" onclick="selectRange('24h',event)">24 Hours</button>
-        <button class="rb" data-r="7d" onclick="selectRange('7d',event)">1 Week</button>
-        <button class="rb" data-r="30d" onclick="selectRange('30d',event)">1 Month</button>
-      </div>
-      <canvas id="histChart" height="90"></canvas>
-      <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
-        <div class="stat-box"><span>Min Moisture</span><b id="hMin">--</b></div>
-        <div class="stat-box"><span>Avg Moisture</span><b id="hAvg">--</b></div>
-        <div class="stat-box"><span>Max Moisture</span><b id="hMax">--</b></div>
-        <div class="stat-box"><span>Max Tilt</span><b id="hTilt">--</b></div>
-        <div class="stat-box"><span>Spread</span><b id="hSpread">--</b></div>
-        <div class="stat-box"><span>Points</span><b id="hPts">--</b></div>
-      </div>
-      <ul class="insight-list" id="insightList"><li>Waiting for range data...</li></ul>
-      <div class="note" id="histNote">Loading history...</div>
-    </div>
-
-    <div class="card c12">
-      <h3>Device Health & Telemetry</h3>
-      <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <div class="stat-box">
-          <span>WiFi RSSI</span>
-          <b id="hRssi">-- dBm</b>
-          <div class="health-bars" id="rssiBars" style="justify-content:center; margin-top:4px;">
-            <i></i><i></i><i></i><i></i><i></i>
-          </div>
+  <!-- ============ TAB: DEVICE ============ -->
+  <div class="tab-panel" id="tab-device">
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><span class="icon">💚</span> Device Health & Telemetry</h3>
         </div>
-        <div class="stat-box"><span>Free Heap</span><b id="hHeap">-- B</b><small id="hHeapSub">ESP32 RAM</small></div>
-        <div class="stat-box"><span>Uptime</span><b id="hUptime">--</b><small id="hUptimeSub">since boot</small></div>
-        <div class="stat-box"><span>Raw ADC</span><b id="hRaw">--</b><small id="hRawSub">soil sensor</small></div>
-        <div class="stat-box"><span>Battery Drain</span><b id="hDrain">--%/h</b><small id="hDrainSub">session est.</small></div>
-        <div class="stat-box"><span>Last Epoch</span><b id="hEpoch">--</b><small id="hEpochSub">NTP sync</small></div>
-        <div class="stat-box"><span>Poll Rate</span><b id="hPollRate">--</b><small id="hPollSub">adaptive</small></div>
+        <div class="row-flex">
+          <div class="stat-box">
+            <span>WiFi RSSI</span>
+            <b id="hRssi">-- dBm</b>
+            <div class="health-bars" id="rssiBars" style="justify-content:center; margin-top:4px;">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="stat-box"><span>Free Heap</span><b id="hHeap">-- B</b><small id="hHeapSub">ESP32 RAM</small></div>
+          <div class="stat-box"><span>Uptime</span><b id="hUptime">--</b><small id="hUptimeSub">since boot</small></div>
+          <div class="stat-box"><span>Raw ADC</span><b id="hRaw">--</b><small id="hRawSub">soil sensor</small></div>
+          <div class="stat-box"><span>Battery Drain</span><b id="hDrain">--%/h</b><small id="hDrainSub">session est.</small></div>
+          <div class="stat-box"><span>Last Epoch</span><b id="hEpoch">--</b><small id="hEpochSub">NTP sync</small></div>
+          <div class="stat-box"><span>Poll Rate</span><b id="hPollRate">--</b><small id="hPollSub">adaptive</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c6">
+        <div class="card-hdr">
+          <h3><span class="icon">🎯</span> Calibration</h3>
+        </div>
+        <label style="font-size:.8rem; color:var(--muted); font-weight:700;">Dry Calibration (Raw ADC)</label>
+        <input type="number" id="dryCal" placeholder="3200">
+        <label style="font-size:.8rem; color:var(--muted); font-weight:700; display:block; margin-top:10px;">Wet Calibration (Raw ADC)</label>
+        <input type="number" id="wetCal" placeholder="1300">
+        <div class="note">
+          💡 Raw ADC value when sensor is dry (in air) / wet (submerged). Higher raw = drier soil.
+        </div>
+      </div>
+
+      <div class="card c6">
+        <div class="card-hdr">
+          <h3><span class="icon">🔑</span> GitHub Commands</h3>
+        </div>
+        <label style="font-size:.8rem; color:var(--muted); font-weight:700;">GitHub Personal Access Token</label>
+        <input type="password" id="ghToken" placeholder="ghp_...">
+        <button id="applyBtn" onclick="saveSettings()">📤 Apply Settings to ESP32</button>
+        <div id="cmdMsg" style="font-size:.74rem; color:var(--green); margin-top:6px; text-align:center;"></div>
+        <div class="note">
+          💡 Needs <b>Contents: Read & Write</b> permission on <code>slopenode-data</code> repo. Token is stored locally in your browser only.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><span class="icon">ℹ️</span> About SlopeNode</h3>
+        </div>
+        <div class="device-meta">
+          <dt>Firmware</dt><dd>SlopeNode v13.4</dd>
+          <dt>Hardware</dt><dd>ESP32 + MPU-6050 + Soil Sensor</dd>
+          <dt>Data Mode</dt><dd id="aboutMode">--</dd>
+          <dt>Data Source</dt><dd id="aboutSource">--</dd>
+          <dt>Poll Interval</dt><dd id="aboutPoll">--</dd>
+          <dt>Data Changes</dt><dd id="aboutChanges">0</dd>
+        </div>
+        <div class="note">
+          💡 Press <b>R</b> to force immediate refresh. Press <b>1-4</b> to switch tabs. Data auto-syncs every few seconds.
+        </div>
       </div>
     </div>
   </div>
+
 </div>
 
 <script>
@@ -619,9 +752,35 @@ const DATA_SOURCES = IS_LOCAL
 const CMD_URL = 'https://api.github.com/repos/Jibsreal/slopenode-data/contents/cmd.json';
 
 document.getElementById('modeTag').textContent = IS_LOCAL ? 'Local ESP32 mode' : 'GitHub Pages mode';
+document.getElementById('aboutMode').textContent = IS_LOCAL ? 'Local ESP32 (LAN)' : 'GitHub Pages (remote)';
+document.getElementById('aboutSource').textContent = IS_LOCAL ? '/api/data' : 'raw.githubusercontent.com + data.json';
 
 // ============================================================
-// TOAST SYSTEM
+// TAB MANAGEMENT
+// ============================================================
+let activeTab = localStorage.getItem('slopenode.tab') || 'monitor';
+function switchTab(name) {
+  activeTab = name;
+  localStorage.setItem('slopenode.tab', name);
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  document.querySelectorAll('.tabnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => {
+    if (window.chart) try { chart.resize(); } catch (e) {}
+    if (window.histChart) try { histChart.resize(); } catch (e) {}
+  }, 100);
+  // Clear alert badge when visiting alerts tab
+  if (name === 'alerts') {
+    const badge = document.getElementById('alertTabBadge');
+    if (badge) badge.style.display = 'none';
+  }
+}
+document.querySelectorAll('.tabnav button').forEach(b => {
+  b.addEventListener('click', () => switchTab(b.dataset.tab));
+});
+
+// ============================================================
+// TOAST
 // ============================================================
 function showToast(title, body, type = 'info', duration = 4000) {
   const container = document.getElementById('toastContainer');
@@ -647,38 +806,41 @@ const AlertEngine = {
     chSound: true, chNotify: true, chVoice: false, chVibrate: true
   },
   settings: {},
-  thresholds: {},
   history: [],
   state: { activeKeys: {}, snoozeUntil: 0, lastSoundAt: 0, lastVoiceAt: 0 },
   audioCtx: null,
-  voiceUnlocked: false,
 
   init() {
     try { this.settings = JSON.parse(localStorage.getItem('slopenode.settings') || '{}'); } catch { this.settings = {}; }
     try { this.history = JSON.parse(localStorage.getItem('slopenode.alerts') || '[]'); } catch { this.history = []; }
 
-    // Load threshold + channel values into UI
     Object.keys(this.DEFAULTS).forEach(k => {
       const v = this.settings[k] !== undefined ? this.settings[k] : this.DEFAULTS[k];
       const el = document.getElementById(k);
       if (!el) return;
       if (el.type === 'checkbox') el.checked = v;
       else el.value = v;
-    });
-
-    // Bind change listeners
-    Object.keys(this.DEFAULTS).forEach(k => {
-      const el = document.getElementById(k);
-      if (!el) return;
       el.addEventListener('change', () => this.saveSettings());
     });
 
-    // Notification permission status
     this.updateNotifStatus();
     this.renderHistory();
+    this.updateTabBadge();
   },
 
-  saveSettings(showToast = false) {
+  updateTabBadge() {
+    const badge = document.getElementById('alertTabBadge');
+    if (!badge) return;
+    const count = this.history.length;
+    if (count > 0 && activeTab !== 'alerts') {
+      badge.textContent = count > 99 ? '99+' : count;
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  },
+
+  saveSettings(showToastFlag = false) {
     const s = {};
     Object.keys(this.DEFAULTS).forEach(k => {
       const el = document.getElementById(k);
@@ -688,7 +850,7 @@ const AlertEngine = {
     });
     this.settings = s;
     localStorage.setItem('slopenode.settings', JSON.stringify(s));
-    if (showToast) showToast('✅ Settings saved', 'Thresholds & channels updated', 'info', 2500);
+    if (showToastFlag) showToast('✅ Settings saved', 'Thresholds & channels updated', 'info', 2500);
   },
 
   resetDefaults() {
@@ -714,22 +876,15 @@ const AlertEngine = {
 
   updateNotifStatus() {
     const el = document.getElementById('notifStatus');
-    if (!('Notification' in window)) {
-      el.textContent = '❌ Not supported in this browser';
-      el.className = '';
-      return;
-    }
+    if (!('Notification' in window)) { el.textContent = '❌ Not supported'; el.className = ''; return; }
     const p = Notification.permission;
     if (p === 'granted') { el.textContent = '✅ Granted'; el.className = 'granted'; }
-    else if (p === 'denied') { el.textContent = '🚫 Denied (check browser settings)'; el.className = 'denied'; }
+    else if (p === 'denied') { el.textContent = '🚫 Denied'; el.className = 'denied'; }
     else { el.textContent = '⏳ Not requested'; el.className = ''; }
   },
 
   async requestNotification() {
-    if (!('Notification' in window)) {
-      showToast('❌ Not supported', 'This browser lacks Notification API', 'danger');
-      return;
-    }
+    if (!('Notification' in window)) { showToast('❌ Not supported', 'This browser lacks Notification API', 'danger'); return; }
     if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
       showToast('⚠️ Requires HTTPS', 'Notifications only work on HTTPS or localhost. GitHub Pages ✅, local IP over HTTP ❌', 'warn', 6000);
       return;
@@ -739,19 +894,16 @@ const AlertEngine = {
       this.updateNotifStatus();
       if (p === 'granted') {
         showToast('✅ Notifications enabled', 'You will receive alerts here and on your OS', 'info');
-        new Notification('SlopeNode', { body: 'Test notification — alerts will appear like this! 🚨', icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="90" font-size="90">⛰️</text></svg>' });
+        new Notification('SlopeNode', { body: 'Test notification — alerts will appear like this! 🚨' });
       } else {
         showToast('🚫 Permission denied', 'Enable via browser settings to receive alerts', 'warn');
       }
-    } catch (e) {
-      showToast('❌ Error', e.message, 'danger');
-    }
+    } catch (e) { showToast('❌ Error', e.message, 'danger'); }
   },
 
   playSound(level) {
     if (!this.settings.chSound) return;
     if (Date.now() < this.state.snoozeUntil) return;
-    // Throttle danger repeat: 3s
     if (level === 'danger' || level === 'critical') {
       if (Date.now() - this.state.lastSoundAt < 2500) return;
       this.state.lastSoundAt = Date.now();
@@ -760,22 +912,10 @@ const AlertEngine = {
       if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
       const ctx = this.audioCtx;
-
-      if (level === 'info') {
-        this.tone(ctx, 660, 0.12, 0.15);
-        this.tone(ctx, 880, 0.12, 0.15, 0.15);
-      } else if (level === 'warn') {
-        this.tone(ctx, 700, 0.15, 0.25);
-        this.tone(ctx, 700, 0.15, 0.25, 0.2);
-      } else if (level === 'danger') {
-        for (let i = 0; i < 4; i++) this.tone(ctx, 950, 0.12, 0.3, i * 0.16);
-        this.tone(ctx, 1400, 0.4, 0.35, 0.72);
-      } else if (level === 'critical') {
-        // Siren sweep
-        for (let i = 0; i < 6; i++) {
-          this.tone(ctx, 600 + (i % 2) * 500, 0.14, 0.35, i * 0.18);
-        }
-      }
+      if (level === 'info') { this.tone(ctx, 660, 0.12, 0.15); this.tone(ctx, 880, 0.12, 0.15, 0.15); }
+      else if (level === 'warn') { this.tone(ctx, 700, 0.15, 0.25); this.tone(ctx, 700, 0.15, 0.25, 0.2); }
+      else if (level === 'danger') { for (let i = 0; i < 4; i++) this.tone(ctx, 950, 0.12, 0.3, i * 0.16); this.tone(ctx, 1400, 0.4, 0.35, 0.72); }
+      else if (level === 'critical') { for (let i = 0; i < 6; i++) this.tone(ctx, 600 + (i % 2) * 500, 0.14, 0.35, i * 0.18); }
     } catch (e) { console.warn('sound failed', e); }
   },
 
@@ -783,14 +923,12 @@ const AlertEngine = {
     const t0 = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
+    osc.type = 'sine'; osc.frequency.value = freq;
     g.gain.setValueAtTime(0, t0);
     g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
     g.gain.linearRampToValueAtTime(0, t0 + dur);
     osc.connect(g).connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.05);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
   },
 
   notify(title, body, level) {
@@ -799,10 +937,8 @@ const AlertEngine = {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     try {
       new Notification(`SlopeNode ${level === 'critical' ? '☠️' : level === 'danger' ? '🚨' : level === 'warn' ? '⚠️' : 'ℹ️'} ${title}`, {
-        body,
-        tag: 'slopenode-alert',
-        requireInteraction: level === 'critical' || level === 'danger',
-        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="90" font-size="90">⛰️</text></svg>'
+        body, tag: 'slopenode-alert',
+        requireInteraction: level === 'critical' || level === 'danger'
       });
     } catch (e) { console.warn('notif failed', e); }
   },
@@ -816,8 +952,7 @@ const AlertEngine = {
     try {
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 1.05; u.pitch = 1.0; u.volume = 1.0;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
     } catch (e) { console.warn('voice failed', e); }
   },
 
@@ -832,55 +967,44 @@ const AlertEngine = {
     this.state.snoozeUntil = Date.now() + 5 * 60 * 1000;
     this.updateSnoozeBanner();
     showToast('🔇 Snoozed for 5 min', 'Alerts muted — visual warnings still show', 'info');
-    if (speechSynthesis) speechSynthesis.cancel();
+    if (window.speechSynthesis) speechSynthesis.cancel();
   },
 
   updateSnoozeBanner() {
     const b = document.getElementById('snoozeBanner');
+    if (!b) return;
     if (Date.now() < this.state.snoozeUntil) {
       b.classList.add('show');
-      const t = new Date(this.state.snoozeUntil);
-      document.getElementById('snoozeUntil').textContent = t.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      document.getElementById('snoozeUntil').textContent = new Date(this.state.snoozeUntil).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     } else {
       b.classList.remove('show');
     }
   },
 
-  // Evaluate current data against thresholds
   evaluate(d, analysis) {
     const t = this.thresholdsFromUI();
     const alerts = [];
-
     if ((d.moisture || 0) >= t.thMoistureDanger) alerts.push({ key: 'moisture-danger', level: 'danger', title: 'Soil Saturated', msg: `Moisture ${d.moisture.toFixed(1)}% ≥ ${t.thMoistureDanger}%` });
     else if ((d.moisture || 0) >= t.thMoistureWarn) alerts.push({ key: 'moisture-warn', level: 'warn', title: 'Soil Wet', msg: `Moisture ${d.moisture.toFixed(1)}% ≥ ${t.thMoistureWarn}%` });
-
     if ((d.tilt || 0) >= t.thTiltDanger) alerts.push({ key: 'tilt-danger', level: 'danger', title: 'Slope Failing', msg: `Tilt ${d.tilt.toFixed(1)}° ≥ ${t.thTiltDanger}°` });
     else if ((d.tilt || 0) >= t.thTiltWarn) alerts.push({ key: 'tilt-warn', level: 'warn', title: 'Tilt Rising', msg: `Tilt ${d.tilt.toFixed(1)}° ≥ ${t.thTiltWarn}°` });
-
     const vib = analysis?.vibration || 0;
     if (vib >= t.thVibDanger) alerts.push({ key: 'vib-danger', level: 'danger', title: 'Ground Shaking', msg: `Vibration ${vib.toFixed(2)} m/s² ≥ ${t.thVibDanger}` });
     else if (vib >= t.thVibWarn) alerts.push({ key: 'vib-warn', level: 'warn', title: 'Micro-Tremors', msg: `Vibration ${vib.toFixed(2)} m/s² ≥ ${t.thVibWarn}` });
-
     if ((d.battery || 100) <= t.thBatCrit) alerts.push({ key: 'bat-critical', level: 'critical', title: 'Battery Critical', msg: `${d.battery.toFixed(1)}% ≤ ${t.thBatCrit}%` });
     else if ((d.battery || 100) <= t.thBatLow) alerts.push({ key: 'bat-low', level: 'warn', title: 'Battery Low', msg: `${d.battery.toFixed(1)}% ≤ ${t.thBatLow}%` });
-
     if (d.status === 'DANGER') alerts.push({ key: 'status-danger', level: 'danger', title: 'Device DANGER', msg: 'ESP32 reports DANGER status' });
     else if (d.status === 'FAULT') alerts.push({ key: 'status-fault', level: 'critical', title: 'Sensor Fault', msg: 'ESP32 soil sensor fault' });
-
     return alerts;
   },
 
   process(d, analysis) {
     const alerts = this.evaluate(d, analysis);
     const now = Date.now();
-
-    // Track which keys are new
     const activeNow = {};
     alerts.forEach(a => {
       const firstTime = !this.state.activeKeys[a.key];
       activeNow[a.key] = true;
-
-      // Always log new alerts
       if (firstTime) {
         this.log(a, d);
         this.playSound(a.level);
@@ -896,34 +1020,27 @@ const AlertEngine = {
           showToast(`ℹ️ ${a.title}`, a.msg, 'info', 4000);
         }
       } else {
-        // Re-alert danger/critical periodically
         if ((a.level === 'danger' || a.level === 'critical') && now - this.state.lastSoundAt > 2800) {
           this.playSound(a.level);
         }
       }
     });
-
-    // Clear keys no longer active (so next occurrence fires again)
-    Object.keys(this.state.activeKeys).forEach(k => {
-      if (!activeNow[k]) delete this.state.activeKeys[k];
-    });
+    Object.keys(this.state.activeKeys).forEach(k => { if (!activeNow[k]) delete this.state.activeKeys[k]; });
     Object.keys(activeNow).forEach(k => { this.state.activeKeys[k] = true; });
-
     return alerts;
   },
 
   log(alert, d) {
     const entry = {
       time: new Date().toISOString(),
-      level: alert.level,
-      title: alert.title,
-      msg: alert.msg,
+      level: alert.level, title: alert.title, msg: alert.msg,
       moisture: d.moisture, tilt: d.tilt, battery: d.battery
     };
     this.history.unshift(entry);
     if (this.history.length > 200) this.history = this.history.slice(0, 200);
     localStorage.setItem('slopenode.alerts', JSON.stringify(this.history));
     this.renderHistory();
+    this.updateTabBadge();
   },
 
   renderHistory() {
@@ -948,6 +1065,7 @@ const AlertEngine = {
     this.history = [];
     localStorage.removeItem('slopenode.alerts');
     this.renderHistory();
+    this.updateTabBadge();
   },
 
   exportHistory() {
@@ -965,7 +1083,6 @@ const AlertEngine = {
   },
 
   test(level) {
-    // Ensure audio context is unlocked on user gesture
     try {
       if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
@@ -977,7 +1094,7 @@ const AlertEngine = {
       critical: { title: 'Test Critical', msg: 'Critical alert simulation' }
     };
     const s = samples[level] || samples.info;
-    this.state.activeKeys = {}; // allow re-fire
+    this.state.activeKeys = {};
     this.state.lastSoundAt = 0;
     this.log({ level, title: s.title, msg: s.msg }, { moisture: 0, tilt: 0, battery: 100 });
     this.playSound(level);
@@ -1011,7 +1128,7 @@ let lastDataReceived = 0;
 let dataChangeCount = 0;
 
 // ============================================================
-// CHART INIT
+// CHARTS
 // ============================================================
 function initCharts() {
   chart = new Chart(document.getElementById('liveChart').getContext('2d'), {
@@ -1025,8 +1142,7 @@ function initCharts() {
       ]
     },
     options: {
-      responsive: true,
-      animation: { duration: 450, easing: 'easeOutQuart' },
+      responsive: true, animation: { duration: 450, easing: 'easeOutQuart' },
       scales: {
         y: { min: 0, max: 100, title: { display: true, text: 'Moisture %' } },
         y1: { min: 0, max: 45, position: 'right', title: { display: true, text: 'Tilt °' } },
@@ -1035,6 +1151,7 @@ function initCharts() {
       plugins: { legend: { position: 'top' } }
     }
   });
+  window.chart = chart;
 
   histChart = new Chart(document.getElementById('histChart').getContext('2d'), {
     type: 'line',
@@ -1046,16 +1163,12 @@ function initCharts() {
       ]
     },
     options: {
-      responsive: true,
-      animation: { duration: 350 },
-      scales: {
-        y: { min: 0, max: 100 },
-        y1: { min: 0, max: 45, position: 'right' },
-        x: { display: false }
-      },
+      responsive: true, animation: { duration: 350 },
+      scales: { y: { min: 0, max: 100 }, y1: { min: 0, max: 45, position: 'right' }, x: { display: false } },
       plugins: { legend: { position: 'top' } }
     }
   });
+  window.histChart = histChart;
 }
 
 // ============================================================
@@ -1095,7 +1208,6 @@ function updateRssiBars(rssi) {
   });
 }
 
-// Flash a value when it changes
 function setIfChanged(id, newText) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -1107,28 +1219,18 @@ function setIfChanged(id, newText) {
   el.classList.add('flash');
 }
 
-// ============================================================
-// LIVE INDICATOR
-// ============================================================
 function setLiveStatus(state) {
   const badge = document.getElementById('liveBadge');
   const text = document.getElementById('liveBadgeText');
   badge.classList.remove('live', 'receiving');
-  if (state === 'receiving') {
-    badge.classList.add('receiving');
-    text.textContent = 'NEW DATA';
-  } else if (state === 'live') {
-    badge.classList.add('live');
-    text.textContent = 'LIVE';
-  } else {
-    text.textContent = 'SYNCING';
-  }
+  if (state === 'receiving') { badge.classList.add('receiving'); text.textContent = 'NEW DATA'; }
+  else if (state === 'live') { badge.classList.add('live'); text.textContent = 'LIVE'; }
+  else { text.textContent = 'SYNCING'; }
 }
 
 function pulseNewData() {
   setLiveStatus('receiving');
-  const cards = document.querySelectorAll('.card');
-  cards.forEach(c => {
+  document.querySelectorAll('.tab-panel.active .card').forEach(c => {
     c.classList.remove('pulse-new');
     void c.offsetWidth;
     c.classList.add('pulse-new');
@@ -1137,32 +1239,12 @@ function pulseNewData() {
 }
 
 // ============================================================
-// FUN TICKER
+// FUN TICKER + MASCOT
 // ============================================================
 const FUN_LINES = {
-  safe: [
-    "Mountain is chilling 😎⛰️",
-    "Soil says: hydrated & happy 💧",
-    "MPU reports: zero drama 🧘",
-    "All systems go. Carry on! 🛡️",
-    "Slope is vibing, not sliding 🎶",
-    "Boring is good in geotech 😌",
-    "Sensor is watching the hill like a hawk 🦅"
-  ],
-  warn: [
-    "Hmm... ground is acting sus 👀",
-    "Soil is getting a bit too thirsty-wet 🥤",
-    "Mountain is stretching its legs 🦵",
-    "Micro-movements detected — keep an eye! 🔍",
-    "Tilt is getting spicy 🌶️"
-  ],
-  danger: [
-    "WHOAA there, slope! 🚨",
-    "Mountain is not okay right now 😱",
-    "RUN! The hill is on the move! 🏃💨",
-    "Evacuate! This is not a drill! 🚨⛰️",
-    "Geology is happening VERY fast 🪨💥"
-  ]
+  safe: ["Mountain is chilling 😎⛰️", "Soil says: hydrated & happy 💧", "MPU reports: zero drama 🧘", "All systems go. Carry on! 🛡️", "Slope is vibing, not sliding 🎶", "Boring is good in geotech 😌"],
+  warn: ["Hmm... ground is acting sus 👀", "Soil is getting a bit too thirsty-wet 🥤", "Mountain is stretching its legs 🦵", "Micro-movements detected — keep an eye! 🔍", "Tilt is getting spicy 🌶️"],
+  danger: ["WHOAA there, slope! 🚨", "Mountain is not okay right now 😱", "RUN! The hill is on the move! 🏃💨", "Evacuate! This is not a drill! 🚨⛰️", "Geology is happening VERY fast 🪨💥"]
 };
 
 function updateFunTicker(risk) {
@@ -1194,7 +1276,6 @@ function updateMascot(risk, tilt, vibration) {
 function runPredictiveAnalysis(d) {
   const now = Date.now();
   let risk = 0, reasons = [];
-
   const accelMag = Math.sqrt((d.accX||0)**2 + (d.accY||0)**2 + (d.accZ||0)**2);
   const vibration = Math.abs(accelMag - 9.8);
   document.getElementById('vibLevel').textContent = vibration.toFixed(2) + ' m/s²';
@@ -1206,36 +1287,27 @@ function runPredictiveAnalysis(d) {
 
   if (vibration > 2.0) { risk += 25; reasons.push("Severe ground shaking"); }
   else if (vibration > 0.8) { risk += 10; reasons.push("Micro-tremors detected"); }
-
   if (d.moisture > 80) { risk += 30; reasons.push("Soil saturated"); }
   else if (d.moisture > 65) { risk += 15; }
-
   if (d.tilt > 15) { risk += 35; reasons.push("Slope angle failing"); }
   else if (d.tilt > 8) { risk += 15; }
 
   let mRate = 0, tRate = 0, etaSecs = Infinity, etaReason = "Stable";
   const rainPred = document.getElementById('rainPrediction');
-
   if (prevMoisture !== null && prevTilt !== null && prevTime !== null) {
     const dt = (now - prevTime) / 1000;
     if (dt > 5) {
       mRate = (d.moisture - prevMoisture) / dt;
       tRate = (d.tilt - prevTilt) / dt;
       vRate = Math.max(0, Math.min(100, (Math.abs(mRate) * 4000 + Math.abs(tRate) * 2000)));
-
       if (mRate > 0.01) {
         rainPred.textContent = "🌧️ HEAVY RAIN DETECTED"; rainPred.style.color = "var(--red)";
         const tw = (85 - d.moisture) / mRate;
         if (tw < etaSecs) { etaSecs = tw; etaReason = "Heavy rain waterlogging"; }
         risk += 15;
-      } else if (mRate > 0.002) {
-        rainPred.textContent = "🌦️ Light Rain / Dampening"; rainPred.style.color = "var(--yellow)";
-      } else if (mRate < -0.002) {
-        rainPred.textContent = "☀️ Dry / Evaporating"; rainPred.style.color = "var(--green)";
-      } else {
-        rainPred.textContent = "⛅ Stable Humidity"; rainPred.style.color = "var(--blue)";
-      }
-
+      } else if (mRate > 0.002) { rainPred.textContent = "🌦️ Light Rain / Dampening"; rainPred.style.color = "var(--yellow)"; }
+      else if (mRate < -0.002) { rainPred.textContent = "☀️ Dry / Evaporating"; rainPred.style.color = "var(--green)"; }
+      else { rainPred.textContent = "⛅ Stable Humidity"; rainPred.style.color = "var(--blue)"; }
       if (tRate > 0.005) {
         const tt = (12 - d.tilt) / tRate;
         if (tt < etaSecs) { etaSecs = tt; etaReason = "Rapid ground slipping"; }
@@ -1244,7 +1316,6 @@ function runPredictiveAnalysis(d) {
     }
   }
 
-  // Factor of Safety proxy
   let fs = 10;
   fs -= (d.moisture || 0) / 100 * 3.0;
   fs -= (d.tilt || 0) / 30 * 2.0;
@@ -1269,16 +1340,19 @@ function runPredictiveAnalysis(d) {
     else et.textContent = `> 1 day`;
     document.getElementById('etaReason').textContent = etaReason;
   } else {
-    et.textContent = "Safe";
-    document.getElementById('etaReason').textContent = "No immediate threat";
+    et.textContent = "Safe"; document.getElementById('etaReason').textContent = "No immediate threat";
   }
 
-  prevMoisture = d.moisture;
-  prevTilt = d.tilt;
-  prevTime = now;
-
+  prevMoisture = d.moisture; prevTilt = d.tilt; prevTime = now;
   risk = Math.min(100, Math.round(risk));
   setIfChanged('riskScore', String(risk));
+  setIfChanged('riskMiniScore', String(risk));
+
+  // Update risk mini pill in topbar
+  const rm = document.getElementById('riskMini');
+  rm.classList.remove('warn', 'danger');
+  if (risk >= 75) rm.classList.add('danger');
+  else if (risk >= 40) rm.classList.add('warn');
 
   if (risk !== lastRisk) {
     const rsEl = document.getElementById('riskScore');
@@ -1297,10 +1371,7 @@ function runPredictiveAnalysis(d) {
     rBar.style.background = 'linear-gradient(90deg,#ef4444,#dc2626)';
     riskText.style.color = 'var(--red)';
     riskText.textContent = reasons.length ? reasons.join(" + ") : "CRITICAL LANDSLIDE RISK";
-    if (!evacActive) {
-      evacActive = true;
-      document.getElementById('evacOverlay').style.display = 'flex';
-    }
+    if (!evacActive) { evacActive = true; document.getElementById('evacOverlay').style.display = 'flex'; }
     flashTitle(true);
   } else if (risk >= 40) {
     rBar.style.background = 'linear-gradient(90deg,#f59e0b,#fbbf24)';
@@ -1328,7 +1399,6 @@ function runPredictiveAnalysis(d) {
   updateMascot(risk, d.tilt || 0, vibration);
   updateFunTicker(risk);
 
-  // Projection
   let projM = d.moisture, projT = d.tilt;
   if (liveMoistBuf.length >= 4) {
     const n = liveMoistBuf.length;
@@ -1338,20 +1408,17 @@ function runPredictiveAnalysis(d) {
     projT = Math.max(0, Math.min(45, lastT + (lastT - firstT) * 2));
   }
   document.getElementById('projText').textContent = `${projM.toFixed(1)}% / ${projT.toFixed(1)}°`;
-  document.getElementById('projSub').textContent =
-    (projM > d.moisture + 1) ? '📈 moisture rising' :
-    (projM < d.moisture - 1) ? '📉 moisture drying' : '➖ stable';
+  document.getElementById('projSub').textContent = (projM > d.moisture + 1) ? '📈 moisture rising' : (projM < d.moisture - 1) ? '📉 moisture drying' : '➖ stable';
 
   const dsProj = chart.data.datasets[2];
   if (chart.data.labels.length > 0) dsProj.data[chart.data.labels.length - 1] = projM;
 
   setFxMode(risk, d.moisture, mRate, vibration);
-
   return { risk, fs, vWater, vTilt, vVib, vRate, mRate, tRate, vibration };
 }
 
 // ============================================================
-// TITLE BAR FLASH ON DANGER
+// TITLE BAR FLASH
 // ============================================================
 let titleFlashTimer = null;
 const ORIGINAL_TITLE = document.title;
@@ -1370,7 +1437,7 @@ function flashTitle(on) {
 }
 
 // ============================================================
-// RANGE RENDERING
+// RANGE
 // ============================================================
 function normPoints(pts) {
   return (pts || []).map(p => {
@@ -1384,22 +1451,16 @@ function renderRange(range, obj) {
   const pts = normPoints(obj.pts || obj.points || []);
   const covered = obj.coveredText || (obj.count != null ? obj.count + ' pts' : '');
   document.getElementById('rangeCoverBadge').textContent = covered ? 'Covered: ' + covered : '';
-
   if (!pts.length) {
-    histChart.data.labels = [];
-    histChart.data.datasets[0].data = [];
-    histChart.data.datasets[1].data = [];
+    histChart.data.labels = []; histChart.data.datasets[0].data = []; histChart.data.datasets[1].data = [];
     histChart.update();
     document.getElementById('histNote').textContent = 'No history points for ' + range + ' yet.';
     document.getElementById('insightList').innerHTML = '<li>Waiting for log data to generate insights...</li>';
     return;
   }
-
   histChart.data.labels = pts.map(p => {
     const d = new Date(p.t * 1000);
-    if (range === '30d' || range === '7d') {
-      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
+    if (range === '30d' || range === '7d') return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   });
   histChart.data.datasets[0].data = pts.map(p => p.m);
@@ -1410,7 +1471,6 @@ function renderRange(range, obj) {
   const maxM = obj.max != null ? obj.max : Math.max(...pts.map(p => p.m));
   const avgM = obj.avg != null ? obj.avg : pts.reduce((a, b) => a + b.m, 0) / pts.length;
   const maxTilt = obj.maxTilt != null ? obj.maxTilt : Math.max(...pts.map(p => p.ti));
-
   document.getElementById('hMin').textContent = Number(minM).toFixed(1) + '%';
   document.getElementById('hAvg').textContent = Number(avgM).toFixed(1) + '%';
   document.getElementById('hMax').textContent = Number(maxM).toFixed(1) + '%';
@@ -1420,37 +1480,29 @@ function renderRange(range, obj) {
 
   const insights = [];
   const spread = maxM - minM;
-  const firstM = pts[0].m, lastM = pts[pts.length - 1].m;
-  const deltaM = lastM - firstM;
-
+  const deltaM = pts[pts.length - 1].m - pts[0].m;
   let peakIdx = 0;
   for (let i = 1; i < pts.length; i++) if (pts[i].ti > pts[peakIdx].ti) peakIdx = i;
   const peakTime = new Date(pts[peakIdx].t * 1000).toLocaleString();
 
-  if (deltaM > 5) insights.push({ cls: 'warn', text: `📈 Moisture rose by +${deltaM.toFixed(1)}% over ${range} — significant wetting/rain trend.` });
-  else if (deltaM < -5) insights.push({ cls: '', text: `📉 Moisture dropped by ${deltaM.toFixed(1)}% over ${range} — drying out nicely.` });
-  else insights.push({ cls: '', text: `➖ Moisture mostly stable (Δ ${deltaM >= 0 ? '+' : ''}${deltaM.toFixed(1)}%) over ${range}.` });
-
-  if (spread > 35) insights.push({ cls: 'warn', text: `🌊 High swing: ${spread.toFixed(1)}% between min and max — unstable water exposure.` });
-  else if (spread < 5) insights.push({ cls: '', text: `🧊 Low variation (${spread.toFixed(1)}% spread) — calm soil conditions.` });
-
-  if (maxTilt > 15) insights.push({ cls: 'danger', text: `🚨 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — exceeds safe slope angle!` });
-  else if (maxTilt > 8) insights.push({ cls: 'warn', text: `📐 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — monitor for creep.` });
-  else insights.push({ cls: '', text: `✅ Max tilt stayed low (${maxTilt.toFixed(1)}°) — slope geometry is stable.` });
-
+  if (deltaM > 5) insights.push({ cls: 'warn', text: `📈 Moisture rose +${deltaM.toFixed(1)}% over ${range}.` });
+  else if (deltaM < -5) insights.push({ cls: '', text: `📉 Moisture dropped ${deltaM.toFixed(1)}% over ${range}.` });
+  else insights.push({ cls: '', text: `➖ Moisture stable (Δ ${deltaM >= 0 ? '+' : ''}${deltaM.toFixed(1)}%).` });
+  if (spread > 35) insights.push({ cls: 'warn', text: `🌊 High swing ${spread.toFixed(1)}%.` });
+  else if (spread < 5) insights.push({ cls: '', text: `🧊 Calm conditions (${spread.toFixed(1)}% spread).` });
+  if (maxTilt > 15) insights.push({ cls: 'danger', text: `🚨 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — unsafe.` });
+  else if (maxTilt > 8) insights.push({ cls: 'warn', text: `📐 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — monitor.` });
+  else insights.push({ cls: '', text: `✅ Max tilt ${maxTilt.toFixed(1)}° — stable.` });
   const mean = pts.reduce((a, b) => a + b.m, 0) / pts.length;
   const std = Math.sqrt(pts.reduce((a, b) => a + Math.pow(b.m - mean, 2), 0) / pts.length);
-  insights.push({ cls: std > 15 ? 'warn' : '', text: `📊 Volatility (σ): ${std.toFixed(1)}% — ${std > 15 ? 'choppy readings' : std > 5 ? 'moderate noise' : 'very steady'}.` });
-
+  insights.push({ cls: std > 15 ? 'warn' : '', text: `📊 Volatility σ: ${std.toFixed(1)}% — ${std > 15 ? 'choppy' : std > 5 ? 'moderate' : 'very steady'}.` });
   const deltaT = pts[pts.length - 1].ti - pts[0].ti;
-  if (deltaT > 2) insights.push({ cls: 'danger', text: `⚠️ Tilt drifted +${deltaT.toFixed(1)}° over ${range} — possible creep/slip.` });
-  else if (deltaT < -2) insights.push({ cls: '', text: `↩️ Tilt settled back by ${deltaT.toFixed(1)}° over ${range}.` });
+  if (deltaT > 2) insights.push({ cls: 'danger', text: `⚠️ Tilt drifted +${deltaT.toFixed(1)}° — possible creep.` });
+  else if (deltaT < -2) insights.push({ cls: '', text: `↩️ Tilt settled ${deltaT.toFixed(1)}°.` });
 
   document.getElementById('insightList').innerHTML = insights.map(i => `<li class="${i.cls}">${i.text}</li>`).join('');
-
   const cov = obj.coveredText ? ` · Covered: ${obj.coveredText}` : '';
-  document.getElementById('histNote').textContent =
-    IS_LOCAL ? `Loaded from ESP32 /api/history${cov}` : `Loaded from data.json hist.${range}${cov}`;
+  document.getElementById('histNote').textContent = IS_LOCAL ? `Loaded from ESP32 /api/history${cov}` : `Loaded from data.json hist.${range}${cov}`;
 }
 
 function renderOverview(hist) {
@@ -1472,13 +1524,9 @@ function selectRange(r, ev) {
   if (ev) ev.target.classList.add('active');
   document.querySelectorAll('.range-mini').forEach(m => m.classList.toggle('active', m.dataset.r === r));
   currentRange = r;
-  if (IS_LOCAL) {
-    fetchLocalHistory(r);
-  } else if (cachedHistory && cachedHistory[r]) {
-    renderRange(r, cachedHistory[r]);
-  } else {
-    document.getElementById('histNote').textContent = 'Waiting for data.json hist.' + r + '...';
-  }
+  if (IS_LOCAL) fetchLocalHistory(r);
+  else if (cachedHistory && cachedHistory[r]) renderRange(r, cachedHistory[r]);
+  else document.getElementById('histNote').textContent = 'Waiting for data.json hist.' + r + '...';
 }
 
 async function fetchLocalHistory(range) {
@@ -1493,7 +1541,7 @@ async function fetchLocalHistory(range) {
 }
 
 // ============================================================
-// POLLER (adaptive fast refresh)
+// POLLER
 // ============================================================
 const Poller = {
   MIN_LOCAL: 1000,
@@ -1501,7 +1549,6 @@ const Poller = {
   MAX_REMOTE: 12000,
   current: 3000,
   noChangeCount: 0,
-  errorCount: 0,
   timer: null,
   consecutiveErrors: 0,
 
@@ -1509,17 +1556,14 @@ const Poller = {
     this.current = IS_LOCAL ? this.MIN_LOCAL : this.MIN_REMOTE;
     this.schedule();
   },
-
   schedule() {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.tick(), this.current);
   },
-
   async forceNow() {
     clearTimeout(this.timer);
     await this.tick();
   },
-
   async tick() {
     try {
       const data = await this.fetchLatest();
@@ -1530,11 +1574,10 @@ const Poller = {
       this.onError();
     }
     this.schedule();
-    // Update poll rate display
     document.getElementById('hPollRate').textContent = (this.current / 1000).toFixed(1) + 's';
     document.getElementById('hPollSub').textContent = this.consecutiveErrors > 0 ? `${this.consecutiveErrors} errors` : 'adaptive';
+    document.getElementById('aboutPoll').textContent = (this.current / 1000).toFixed(1) + 's';
   },
-
   async fetchLatest() {
     for (const url of DATA_SOURCES) {
       try {
@@ -1542,34 +1585,27 @@ const Poller = {
         if (!r.ok) continue;
         const d = await r.json();
         if (d && typeof d === 'object') return d;
-      } catch (e) { /* try next */ }
+      } catch (e) {}
     }
     return null;
   },
-
   onSuccess(d) {
     this.consecutiveErrors = 0;
     const fp = `${d.epoch || 0}|${d.uptime || 0}|${d.moisture || 0}|${d.tilt || 0}|${d.status || ''}`;
     const isNew = fp !== lastFingerprint;
-
     if (isNew) {
       lastFingerprint = fp;
       lastDataReceived = Date.now();
       dataChangeCount++;
       this.noChangeCount = 0;
-      // Speed up polling when changes are frequent
+      document.getElementById('aboutChanges').textContent = dataChangeCount;
       if (IS_LOCAL) this.current = this.MIN_LOCAL;
       else this.current = Math.max(this.MIN_REMOTE, this.current * 0.8);
-
       processData(d);
       pulseNewData();
-
-      // Toast for first load only, and on data change
       if (dataChangeCount > 1) {
-        showToast('📡 New data received', `Uptime ${fmtDur(d.uptime)} · M:${(d.moisture||0).toFixed(1)}% T:${(d.tilt||0).toFixed(1)}°`, 'info', 2500);
+        showToast('📡 New data', `Uptime ${fmtDur(d.uptime)} · M:${(d.moisture||0).toFixed(1)}% T:${(d.tilt||0).toFixed(1)}°`, 'info', 2500);
       }
-
-      // Broadcast to other tabs
       if (typeof BroadcastChannel !== 'undefined') {
         try {
           const bc = new BroadcastChannel('slopenode');
@@ -1579,42 +1615,28 @@ const Poller = {
       }
     } else {
       this.noChangeCount++;
-      // Back off
-      if (!IS_LOCAL && this.noChangeCount > 5) {
-        this.current = Math.min(this.MAX_REMOTE, this.current * 1.15);
-      }
+      if (!IS_LOCAL && this.noChangeCount > 5) this.current = Math.min(this.MAX_REMOTE, this.current * 1.15);
     }
-
     setLiveStatus(isNew ? 'receiving' : 'live');
     if (isNew) setTimeout(() => setLiveStatus('live'), 1500);
   },
-
   onError() {
     this.consecutiveErrors++;
-    if (!IS_LOCAL) {
-      this.current = Math.min(this.MAX_REMOTE * 2, this.current * 1.4);
-    }
-    // Offline detection (90s without any success)
+    if (!IS_LOCAL) this.current = Math.min(this.MAX_REMOTE * 2, this.current * 1.4);
     if (Date.now() - lastFetchTime > 90000 && !isOffline) {
       isOffline = true;
       document.getElementById('offlineOverlay').style.display = 'flex';
-      document.getElementById('offlineReason').textContent = lastKnownBattery <= 2
-        ? "Battery reached 0%. Device shut down."
-        : "No data received for 90 seconds. Check power or WiFi.";
+      document.getElementById('offlineReason').textContent = lastKnownBattery <= 2 ? "Battery reached 0%. Device shut down." : "No data received for 90 seconds. Check power or WiFi.";
     }
   }
 };
 
-// Offline watchdog (independent of poller)
 setInterval(() => {
   if (Date.now() - lastFetchTime > 90000 && !isOffline) {
     isOffline = true;
     document.getElementById('offlineOverlay').style.display = 'flex';
-    document.getElementById('offlineReason').textContent = lastKnownBattery <= 2
-      ? "Battery reached 0%. Device shut down."
-      : "No data received for 90 seconds. Check power or WiFi.";
+    document.getElementById('offlineReason').textContent = lastKnownBattery <= 2 ? "Battery reached 0%. Device shut down." : "No data received for 90 seconds. Check power or WiFi.";
   }
-  // Snooze banner auto-hide
   AlertEngine.updateSnoozeBanner();
 }, 5000);
 
@@ -1628,11 +1650,7 @@ function processData(d) {
     document.getElementById('offlineOverlay').style.display = 'none';
     showToast('✅ Device back online', 'Data flowing again', 'info');
   }
-
-  if (batterySessionStart === null && d.battery != null) {
-    batterySessionStart = { b: d.battery, t: Date.now() };
-  }
-
+  if (batterySessionStart === null && d.battery != null) batterySessionStart = { b: d.battery, t: Date.now() };
   lastKnownBattery = d.battery !== undefined ? d.battery : 100;
   document.getElementById('batPct').textContent = lastKnownBattery.toFixed(0) + '%';
   document.getElementById('batteryPill').style.color = lastKnownBattery < 20 ? 'var(--red)' : '#0369a1';
@@ -1652,33 +1670,20 @@ function processData(d) {
   else if (d.status === 'DANGER' || d.status === 'FAULT') statusPill.classList.add('danger');
 
   const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
-  setIfChanged('accX', f(d.accX, 2));
-  setIfChanged('accY', f(d.accY, 2));
-  setIfChanged('accZ', f(d.accZ, 2));
-  setIfChanged('pitch', f(d.pitch, 1));
-  setIfChanged('roll', f(d.roll, 1));
-  setIfChanged('gyroX', f(d.gyroX, 1));
-  setIfChanged('gyroY', f(d.gyroY, 1));
-  setIfChanged('gyroZ', f(d.gyroZ, 1));
-  setIfChanged('temp', f(d.temp, 1));
-  setIfChanged('tiltVal', f(d.tilt, 0));
+  setIfChanged('accX', f(d.accX, 2)); setIfChanged('accY', f(d.accY, 2)); setIfChanged('accZ', f(d.accZ, 2));
+  setIfChanged('pitch', f(d.pitch, 1)); setIfChanged('roll', f(d.roll, 1));
+  setIfChanged('gyroX', f(d.gyroX, 1)); setIfChanged('gyroY', f(d.gyroY, 1)); setIfChanged('gyroZ', f(d.gyroZ, 1));
+  setIfChanged('temp', f(d.temp, 1)); setIfChanged('tiltVal', f(d.tilt, 0));
 
-  setBars('bx', d.accX || 0);
-  setBars('by', d.accY || 0);
-  setBars('bz', d.accZ || 0);
+  setBars('bx', d.accX || 0); setBars('by', d.accY || 0); setBars('bz', d.accZ || 0);
 
-  const s = 80 / 45, bub = document.getElementById('bubble');
-  const shine = document.getElementById('bubbleShine');
+  const s = 80 / 45, bub = document.getElementById('bubble'), shine = document.getElementById('bubbleShine');
   if (d.mpuOk) {
     let dx = (d.roll || 0) * s, dy = (d.pitch || 0) * s;
     const rr = Math.hypot(dx, dy), lim = 75;
     if (rr > lim) { dx *= lim / rr; dy *= lim / rr; }
-    bub.setAttribute('cx', 100 + dx);
-    bub.setAttribute('cy', 100 + dy);
-    if (shine) {
-      shine.setAttribute('cx', 100 + dx - 4);
-      shine.setAttribute('cy', 100 + dy - 4);
-    }
+    bub.setAttribute('cx', 100 + dx); bub.setAttribute('cy', 100 + dy);
+    if (shine) { shine.setAttribute('cx', 100 + dx - 4); shine.setAttribute('cy', 100 + dy - 4); }
     bub.style.fill = d.tiltAlert ? 'var(--red)' : 'var(--green)';
     document.getElementById('tiltTxt').textContent = d.tiltAlert ? 'TILTED ⚠️' : 'level 😌';
   } else {
@@ -1688,48 +1693,32 @@ function processData(d) {
     document.getElementById('tiltTxt').textContent = 'offline';
   }
 
-  liveMoistBuf.push(d.moisture || 0);
-  liveTiltBuf.push(d.tilt || 0);
+  liveMoistBuf.push(d.moisture || 0); liveTiltBuf.push(d.tilt || 0);
   if (liveMoistBuf.length > 30) { liveMoistBuf.shift(); liveTiltBuf.shift(); }
 
   chart.data.labels.push('');
   chart.data.datasets[0].data.push(d.moisture);
   chart.data.datasets[1].data.push(d.tilt);
   chart.data.datasets[2].data.push(d.moisture);
-  if (chart.data.labels.length > 25) {
-    chart.data.labels.shift();
-    chart.data.datasets.forEach(ds => ds.data.shift());
-  }
+  if (chart.data.labels.length > 25) { chart.data.labels.shift(); chart.data.datasets.forEach(ds => ds.data.shift()); }
   chart.update();
 
   const analysis = runPredictiveAnalysis(d);
-
-  // Fire alerts
   AlertEngine.process(d, analysis);
 
-  // History
-  if (IS_LOCAL) {
-    fetchLocalHistory(currentRange);
-  } else if (d.hist) {
+  if (IS_LOCAL) fetchLocalHistory(currentRange);
+  else if (d.hist) {
     cachedHistory = d.hist;
     renderOverview(d.hist);
     if (d.hist[currentRange]) renderRange(currentRange, d.hist[currentRange]);
   }
 
-  // Health
-  if (d.rssi != null) {
-    document.getElementById('hRssi').textContent = d.rssi + ' dBm';
-    updateRssiBars(d.rssi);
-  }
+  if (d.rssi != null) { document.getElementById('hRssi').textContent = d.rssi + ' dBm'; updateRssiBars(d.rssi); }
   if (d.freeHeap != null) {
     document.getElementById('hHeap').textContent = d.freeHeap + ' B';
-    document.getElementById('hHeapSub').textContent =
-      d.freeHeap > 150000 ? 'plenty 🟢' : d.freeHeap > 80000 ? 'okay 🟡' : 'low 🔴';
+    document.getElementById('hHeapSub').textContent = d.freeHeap > 150000 ? 'plenty 🟢' : d.freeHeap > 80000 ? 'okay 🟡' : 'low 🔴';
   }
-  if (d.uptime != null) {
-    document.getElementById('hUptime').textContent = fmtDur(d.uptime);
-    document.getElementById('hUptimeSub').textContent = 'since boot';
-  }
+  if (d.uptime != null) { document.getElementById('hUptime').textContent = fmtDur(d.uptime); document.getElementById('hUptimeSub').textContent = 'since boot'; }
   if (d.raw != null) {
     document.getElementById('hRaw').textContent = d.raw;
     document.getElementById('hRawSub').textContent = `dry ${d.dryCal || '--'} / wet ${d.wetCal || '--'}`;
@@ -1749,7 +1738,7 @@ function processData(d) {
 }
 
 // ============================================================
-// COMMANDS (save settings to ESP32)
+// COMMANDS
 // ============================================================
 async function saveSettings() {
   const token = document.getElementById('ghToken').value.trim();
@@ -1774,8 +1763,7 @@ async function saveSettings() {
       body: JSON.stringify({
         message: "Update command from Web UI",
         content: btoa(JSON.stringify(cmdData)),
-        sha: fileData.sha,
-        branch: "main"
+        sha: fileData.sha, branch: "main"
       })
     });
     if (putRes.ok) {
@@ -1786,11 +1774,11 @@ async function saveSettings() {
     document.getElementById('cmdMsg').textContent = "Error: " + e.message;
     document.getElementById('cmdMsg').style.color = "var(--red)";
   }
-  btn.textContent = "Apply Settings to ESP32";
+  btn.textContent = "📤 Apply Settings to ESP32";
 }
 
 // ============================================================
-// FX CANVAS (rain / bubbles / confetti)
+// FX CANVAS
 // ============================================================
 const fxCanvas = document.getElementById('fxCanvas');
 const fxCtx = fxCanvas.getContext('2d');
@@ -1799,10 +1787,7 @@ let particles = [];
 let rainAmount = 0;
 let confetti = [];
 
-function resizeFx() {
-  fxCanvas.width = window.innerWidth;
-  fxCanvas.height = window.innerHeight;
-}
+function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeFx);
 resizeFx();
 
@@ -1829,12 +1814,11 @@ function spawnConfetti() {
 
 function initSafeParticles() {
   particles = [];
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 24; i++) {
     particles.push({
       x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
       r: 2 + Math.random() * 4, vy: -0.25 - Math.random() * 0.4,
-      vx: (Math.random() - 0.5) * 0.4,
-      phase: Math.random() * Math.PI * 2,
+      vx: (Math.random() - 0.5) * 0.4, phase: Math.random() * Math.PI * 2,
       emoji: Math.random() > 0.7 ? (Math.random() > 0.5 ? '🍃' : '✨') : null
     });
   }
@@ -1904,21 +1888,22 @@ if (typeof BroadcastChannel !== 'undefined') {
   const bc = new BroadcastChannel('slopenode');
   bc.onmessage = (e) => {
     if (e.data && e.data.type === 'data' && e.data.d) {
-      // Another tab received fresh data — apply it locally without refetching
       if (!isOffline) processData(e.data.d);
     }
   };
 }
 
-// Overview mini-card click
+// Range mini cards click
 document.querySelectorAll('.range-mini').forEach(el => {
   el.addEventListener('click', () => {
     selectRange(el.dataset.r);
     document.querySelectorAll('.rb').forEach(b => b.classList.toggle('active', b.dataset.r === el.dataset.r));
+    // Auto-switch to analytics tab
+    switchTab('analytics');
   });
 });
 
-// Unlock audio on first user gesture
+// Unlock audio on first gesture
 document.addEventListener('click', function unlockAudio() {
   try {
     if (!AlertEngine.audioCtx) AlertEngine.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1927,21 +1912,25 @@ document.addEventListener('click', function unlockAudio() {
   document.removeEventListener('click', unlockAudio);
 }, { once: true });
 
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (e.key === 'r' || e.key === 'R') Poller.forceNow();
+  else if (e.key === '1') switchTab('monitor');
+  else if (e.key === '2') switchTab('analytics');
+  else if (e.key === '3') switchTab('alerts');
+  else if (e.key === '4') switchTab('device');
+});
+
 // ============================================================
 // BOOT
 // ============================================================
 initCharts();
 drawFx();
 AlertEngine.init();
+switchTab(activeTab);
 setLiveStatus('syncing');
 Poller.start();
-
-// Keyboard shortcut: R to force refresh
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'r' && !e.target.matches('input,textarea')) {
-    Poller.forceNow();
-  }
-});
 </script>
 </body>
 </html>
