@@ -9,6 +9,7 @@
   :root {
     --bg:#f0fdf4; --card:#ffffff; --border:#bbf7d0; --text:#064e3b; --muted:#047857;
     --green:#10b981; --red:#ef4444; --yellow:#f59e0b; --blue:#0ea5e9; --purple:#8b5cf6;
+    --orange:#f97316;
   }
   * { box-sizing:border-box; }
   body {
@@ -16,10 +17,7 @@
     background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 55%,#bbf7d0 100%);
     min-height:100vh; padding:20px; overflow-x:hidden;
   }
-  #fxCanvas {
-    position:fixed; inset:0; width:100%; height:100%;
-    pointer-events:none; z-index:0;
-  }
+  #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
   .wrap { max-width:1250px; margin:0 auto; position:relative; z-index:1; transition:transform .08s; }
   .wrap.shake { animation:quake .25s infinite; }
   @keyframes quake {
@@ -43,7 +41,7 @@
   }
   @keyframes sheen { 0% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
   h1 { margin:0; font-size:1.35rem; display:flex; align-items:center; gap:8px; }
-  h3 { margin-top:0; display:flex; justify-content:space-between; align-items:center; }
+  h3 { margin-top:0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .mascot {
     display:inline-block; font-size:34px; transition:transform .4s;
     animation:bob 2.4s ease-in-out infinite;
@@ -80,11 +78,16 @@
   .stat-box {
     background:#f0fdf4; border:1px solid var(--border); border-radius:12px;
     padding:12px; text-align:center; flex:1; min-width:96px;
-    transition:transform .2s;
+    transition:transform .2s, background-color .3s;
   }
   .stat-box:hover { transform:scale(1.05) rotate(-1deg); }
   .stat-box span { display:block; font-size:.7rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.4px; }
-  .stat-box b { font-size:1.2rem; color:var(--text); display:block; margin-top:2px; }
+  .stat-box b { font-size:1.2rem; color:var(--text); display:block; margin-top:2px; transition:color .2s, transform .2s; }
+  .stat-box b.flash { animation:flashVal .6s; }
+  @keyframes flashVal {
+    0% { color:var(--green); transform:scale(1.3); }
+    100% { color:var(--text); transform:scale(1); }
+  }
   .stat-box small { font-size:.68rem; color:var(--muted); }
 
   .axis { display:grid; grid-template-columns:22px 1fr 56px; gap:8px; align-items:center; margin:6px 0; font-size:.8rem; color:var(--muted); }
@@ -99,7 +102,7 @@
   .tiltbig { text-align:center; margin-top:8px; font-weight:700; font-size:1.1rem; }
   .tiltbig small { display:block; color:var(--muted); font-weight:500; font-size:.75rem; margin-top:2px; }
 
-  input[type=number], input[type=password] {
+  input[type=number], input[type=password], input[type=text] {
     width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); margin-top:4px;
     transition:border-color .2s, box-shadow .2s;
   }
@@ -111,8 +114,14 @@
   }
   button:hover { transform:translateY(-2px) scale(1.02); box-shadow:0 6px 16px rgba(16,185,129,.35); }
   button:active { transform:scale(.97); }
-  .toggle { display:flex; align-items:center; gap:10px; margin:12px 0; font-weight:600; font-size:.9rem; }
+  button.secondary { background:linear-gradient(135deg,#64748b,#94a3b8); }
+  button.danger-btn { background:linear-gradient(135deg,#dc2626,#ef4444); }
+  button.warn-btn { background:linear-gradient(135deg,#d97706,#f59e0b); }
+  button.ghost { background:#fff; color:var(--text); border:1.5px solid var(--border); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .toggle { display:flex; align-items:center; gap:10px; margin:10px 0; font-weight:600; font-size:.88rem; }
   input[type=checkbox] { width:20px; height:20px; accent-color:#10b981; cursor:pointer; }
+  .toggle input[type=checkbox]:disabled { opacity:.4; }
 
   #statusPill { padding:6px 14px; border-radius:999px; font-weight:800; font-size:.76rem; background:#d1fae5; color:#065f46; transition:.3s; }
   #statusPill.warn { background:#fef3c7; color:#92400e; }
@@ -124,6 +133,20 @@
     animation:batteryBob 2s ease-in-out infinite;
   }
   @keyframes batteryBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+
+  #liveBadge {
+    padding:6px 14px; border-radius:999px; font-weight:800; font-size:.72rem;
+    background:#e2e8f0; color:#475569; transition:.3s;
+    display:flex; align-items:center; gap:6px;
+  }
+  #liveBadge .dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; }
+  #liveBadge.live { background:#d1fae5; color:#065f46; }
+  #liveBadge.live .dot { background:#10b981; animation:pulseDot 1.5s infinite; }
+  #liveBadge.receiving .dot { background:#10b981; animation:pulseDot .5s infinite; }
+  @keyframes pulseDot {
+    0%,100% { transform:scale(1); box-shadow:0 0 0 0 rgba(16,185,129,.5); }
+    50% { transform:scale(1.3); box-shadow:0 0 0 8px rgba(16,185,129,0); }
+  }
 
   #offlineOverlay {
     position:fixed; inset:0; background:rgba(255,255,255,.9); backdrop-filter:blur(5px);
@@ -140,11 +163,7 @@
   @keyframes pulse { 0%,100% { transform:scale(1) rotate(-1deg); } 50% { transform:scale(1.08) rotate(1deg); } }
 
   .risk-bar { height:22px; background:#e2e8f0; border-radius:12px; overflow:hidden; margin-top:10px; position:relative; }
-  .risk-fill {
-    height:100%; width:0%; transition:width .6s cubic-bezier(.34,1.56,.64,1), background-color .5s;
-    background:linear-gradient(90deg,var(--green),#34d399);
-    position:relative;
-  }
+  .risk-fill { height:100%; width:0%; transition:width .6s cubic-bezier(.34,1.56,.64,1), background-color .5s; position:relative; }
   .risk-fill::after {
     content:""; position:absolute; inset:0;
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
@@ -203,21 +222,98 @@
 
   canvas { max-width:100%; }
   .note { font-size:.75rem; color:var(--muted); margin-top:6px; }
+
+  /* ALERT PANEL */
+  #alertPanel {
+    border-color:#fecaca; background:linear-gradient(135deg,#fef2f2,#fff1f2);
+  }
+  .alert-thresholds {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:10px 0;
+  }
+  .alert-thresholds label { font-size:.72rem; color:var(--muted); font-weight:700; display:block; margin-bottom:3px; }
+  .alert-thresholds input { font-size:.85rem; padding:6px; }
+  .alert-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .alert-row button { flex:1; min-width:120px; }
+  #alertHistory {
+    max-height:180px; overflow-y:auto; margin-top:10px;
+    border:1px solid var(--border); border-radius:10px; background:#fff; padding:8px;
+  }
+  #alertHistory .entry {
+    font-size:.76rem; padding:5px 8px; margin-bottom:4px; border-radius:6px;
+    display:flex; justify-content:space-between; gap:8px; align-items:center;
+  }
+  .entry.info { background:#e0f2fe; }
+  .entry.watch { background:#fef9c3; }
+  .entry.warn { background:#fef3c7; }
+  .entry.danger { background:#fee2e2; color:#991b1b; font-weight:600; }
+  .entry.critical { background:#fca5a5; color:#7f1d1d; font-weight:800; animation:pulsePill 1s infinite; }
+  .entry small { color:var(--muted); font-size:.68rem; }
+  .empty-msg { font-size:.78rem; color:var(--muted); text-align:center; padding:12px; font-style:italic; }
+
+  /* TOAST */
+  #toastContainer {
+    position:fixed; bottom:20px; right:20px; z-index:10001;
+    display:flex; flex-direction:column; gap:8px; pointer-events:none;
+    max-width:340px;
+  }
+  .toast {
+    background:#fff; border-left:4px solid var(--green);
+    border-radius:10px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,.15);
+    font-size:.85rem; font-weight:600; animation:slideIn .3s ease-out;
+    pointer-events:auto;
+  }
+  .toast.warn { border-left-color:var(--yellow); background:#fffbeb; }
+  .toast.danger { border-left-color:var(--red); background:#fef2f2; color:#991b1b; }
+  .toast.info { border-left-color:var(--blue); background:#eff6ff; }
+  .toast.out { animation:slideOut .3s ease-in forwards; }
+  .toast small { display:block; font-weight:400; color:var(--muted); font-size:.72rem; margin-top:3px; }
+  @keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes slideOut { to { opacity:0; transform:translateX(30px); } }
+
+  #notifStatus {
+    font-size:.72rem; color:var(--muted); padding:4px 8px;
+    background:#f1f5f9; border-radius:6px; display:inline-block; margin-top:6px;
+  }
+  #notifStatus.granted { background:#dcfce7; color:#065f46; }
+  #notifStatus.denied { background:#fee2e2; color:#991b1b; }
+
+  details > summary {
+    cursor:pointer; font-weight:700; font-size:.9rem; padding:8px 0; user-select:none;
+    list-style:none; color:var(--text);
+  }
+  details > summary::before { content:"▶ "; display:inline-block; transition:.2s; }
+  details[open] > summary::before { transform:rotate(90deg); }
+
+  .snooze-banner {
+    background:#fef9c3; border:1.5px solid #fde047; border-radius:10px;
+    padding:8px 12px; font-size:.8rem; font-weight:600; color:#713f12;
+    margin-top:10px; display:none;
+  }
+  .snooze-banner.show { display:block; }
+
+  /* Small pulse on card when new data arrives */
+  .pulse-new { animation:pulseNew .8s; }
+  @keyframes pulseNew {
+    0% { box-shadow:0 0 0 0 rgba(16,185,129,.7); }
+    100% { box-shadow:0 0 0 24px rgba(16,185,129,0); }
+  }
 </style>
 </head>
 <body>
 
 <canvas id="fxCanvas"></canvas>
+<div id="toastContainer"></div>
 
 <div id="offlineOverlay">
   <h2>⚠️ Device Offline</h2>
   <p id="offlineReason">Connection lost. Waiting for the ESP32 to send data...</p>
-  <button onclick="location.reload()" style="width:auto; padding:12px 24px;">Refresh Page</button>
+  <button onclick="Poller.forceNow()" style="width:auto; padding:12px 24px;">🔄 Retry Now</button>
 </div>
 
 <div id="evacOverlay">
   <h1>🚨 EVACUATE 🚨</h1>
   <p id="evacReason" style="font-size:1.5rem; max-width:600px;">Landslide risk is critically high. Move away from the slope immediately!</p>
+  <button onclick="AlertEngine.acknowledge()" class="ghost" style="width:auto; padding:10px 20px; margin-top:20px; color:#991b1b; font-weight:800;">🔇 Acknowledge (5 min)</button>
 </div>
 
 <div class="wrap" id="mainWrap">
@@ -227,11 +323,12 @@
       <div>
         <h1>SlopeNode Global Analytics</h1>
         <div style="font-size:.78rem; color:var(--muted);">
-          <span id="modeTag">Auto mode</span> · Updates every 30s · AI Predictive Engine
+          <span id="modeTag">Auto mode</span> · <span id="liveText">Live sync</span>
         </div>
       </div>
     </div>
-    <div style="display:flex; gap:10px; align-items:center;">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <div id="liveBadge"><div class="dot"></div><span id="liveBadgeText">SYNCING</span></div>
       <div id="batteryPill">🔋 <span id="batPct">--%</span></div>
       <div id="statusPill">CONNECTING</div>
     </div>
@@ -272,7 +369,6 @@
 
       <div class="risk-bar"><div class="risk-fill" id="riskBar"></div></div>
 
-      <!-- Risk vector breakdown -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:14px;">
         <div class="vector-row"><span class="lbl">💧 Water</span><div class="vector-bar"><i id="vWater" style="background:var(--blue)"></i></div><b id="vWaterV">0%</b></div>
         <div class="vector-row"><span class="lbl">📐 Tilt</span><div class="vector-bar"><i id="vTilt" style="background:var(--yellow)"></i></div><b id="vTiltV">0%</b></div>
@@ -284,31 +380,117 @@
     </div>
   </div>
 
+  <!-- ALERT CONTROL PANEL -->
+  <div class="grid" style="margin-bottom:18px;">
+    <div class="card c12" id="alertPanel" style="animation:none;">
+      <h3 style="color:#991b1b;">
+        <span>🚨 Alert System Configuration</span>
+        <span class="snooze-banner" id="snoozeBanner">🔇 Sound snoozed until <span id="snoozeUntil">--:--</span></span>
+      </h3>
+
+      <details open>
+        <summary>Alert Thresholds</summary>
+        <div class="alert-thresholds">
+          <div>
+            <label>Moisture WARN (%)</label>
+            <input type="number" id="thMoistureWarn" value="70" min="0" max="100">
+          </div>
+          <div>
+            <label>Moisture DANGER (%)</label>
+            <input type="number" id="thMoistureDanger" value="85" min="0" max="100">
+          </div>
+          <div>
+            <label>Tilt WARN (°)</label>
+            <input type="number" id="thTiltWarn" value="8" min="0" max="90" step="0.5">
+          </div>
+          <div>
+            <label>Tilt DANGER (°)</label>
+            <input type="number" id="thTiltDanger" value="15" min="0" max="90" step="0.5">
+          </div>
+          <div>
+            <label>Vibration WARN (m/s²)</label>
+            <input type="number" id="thVibWarn" value="0.8" min="0" max="10" step="0.1">
+          </div>
+          <div>
+            <label>Vibration DANGER (m/s²)</label>
+            <input type="number" id="thVibDanger" value="2.0" min="0" max="10" step="0.1">
+          </div>
+          <div>
+            <label>Battery LOW (%)</label>
+            <input type="number" id="thBatLow" value="20" min="0" max="100">
+          </div>
+          <div>
+            <label>Battery CRITICAL (%)</label>
+            <input type="number" id="thBatCrit" value="10" min="0" max="100">
+          </div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Alert Channels</summary>
+        <div class="toggle">
+          <input type="checkbox" id="chSound" checked>
+          <label for="chSound">🔊 Alarm Sound (Web Audio)</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="chNotify" checked>
+          <label for="chNotify">📲 Browser Notifications</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="chVoice">
+          <label for="chVoice">🗣️ Voice Alerts (Speech)</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="chVibrate" checked>
+          <label for="chVibrate">📳 Mobile Vibration</label>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+          <button class="ghost" id="reqNotifBtn" onclick="AlertEngine.requestNotification()" style="flex:0 1 auto; margin:0;">🔔 Request Notification Permission</button>
+          <span id="notifStatus">Not requested</span>
+        </div>
+        <div style="font-size:.72rem; color:var(--muted); margin-top:6px;">
+          💡 Browsers require HTTPS (GitHub Pages ✅) or localhost for notifications. Local ESP32 IP over HTTP won't work for notifications, but sound + visual still works.
+        </div>
+      </details>
+
+      <details>
+        <summary>Test Alerts</summary>
+        <div class="alert-row">
+          <button class="ghost" onclick="AlertEngine.test('info')">ℹ️ Info</button>
+          <button class="warn-btn" onclick="AlertEngine.test('warn')">⚠️ Warning</button>
+          <button class="danger-btn" onclick="AlertEngine.test('danger')">🚨 Danger</button>
+          <button class="danger-btn" onclick="AlertEngine.test('critical')">☠️ Critical</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Alert History (<span id="alertCount">0</span>)</summary>
+        <div id="alertHistory">
+          <div class="empty-msg">No alerts triggered yet. All good 🌿</div>
+        </div>
+        <div class="alert-row">
+          <button class="secondary" onclick="AlertEngine.exportHistory()">📥 Export Log (.txt)</button>
+          <button class="secondary" onclick="AlertEngine.clearHistory()">🗑️ Clear Log</button>
+        </div>
+      </details>
+
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="ghost" onclick="AlertEngine.acknowledge()">🔇 Snooze 5 min</button>
+        <button class="ghost" onclick="AlertEngine.saveSettings(true)">💾 Save Settings</button>
+        <button class="ghost" onclick="AlertEngine.resetDefaults()">↩️ Reset Defaults</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 4-RANGE OVERVIEW -->
   <div class="grid" style="margin-bottom:18px;">
     <div class="card c12" style="animation:none;">
       <h3>Multi-Horizon Snapshot (1h · 24h · 7d · 30d)</h3>
       <div class="range-grid" id="rangeGrid">
-        <div class="range-mini" data-r="1h">
-          <h4>1 Hour</h4>
-          <b id="ov1hAvg">--%</b>
-          <small id="ov1hSub">avg moisture</small>
-        </div>
-        <div class="range-mini" data-r="24h">
-          <h4>24 Hours</h4>
-          <b id="ov24hAvg">--%</b>
-          <small id="ov24hSub">avg moisture</small>
-        </div>
-        <div class="range-mini" data-r="7d">
-          <h4>1 Week</h4>
-          <b id="ov7dAvg">--%</b>
-          <small id="ov7dSub">avg moisture</small>
-        </div>
-        <div class="range-mini" data-r="30d">
-          <h4>1 Month</h4>
-          <b id="ov30dAvg">--%</b>
-          <small id="ov30dSub">avg moisture</small>
-        </div>
+        <div class="range-mini" data-r="1h"><h4>1 Hour</h4><b id="ov1hAvg">--%</b><small id="ov1hSub">avg moisture</small></div>
+        <div class="range-mini" data-r="24h"><h4>24 Hours</h4><b id="ov24hAvg">--%</b><small id="ov24hSub">avg moisture</small></div>
+        <div class="range-mini" data-r="7d"><h4>1 Week</h4><b id="ov7dAvg">--%</b><small id="ov7dSub">avg moisture</small></div>
+        <div class="range-mini" data-r="30d"><h4>1 Month</h4><b id="ov30dAvg">--%</b><small id="ov30dSub">avg moisture</small></div>
       </div>
     </div>
   </div>
@@ -316,7 +498,7 @@
   <!-- LIVE CHART + CONTROLS -->
   <div class="grid">
     <div class="card c8">
-      <h3>Soil Moisture vs. Ground Tilt (Live + 15m Projection)</h3>
+      <h3>Soil Moisture vs. Ground Tilt (Live + Projection)</h3>
       <canvas id="liveChart" height="120"></canvas>
       <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
         <div class="stat-box"><span>Moisture Min</span><b id="sMin">--</b></div>
@@ -328,14 +510,8 @@
 
     <div class="card c4">
       <h3>Device Controls</h3>
-      <div class="toggle">
-        <input type="checkbox" id="muteToggle">
-        <label for="muteToggle">🔇 Mute Buzzer</label>
-      </div>
-      <div class="toggle">
-        <input type="checkbox" id="idleToggle">
-        <label for="idleToggle">😴 Force Idle Mode</label>
-      </div>
+      <div class="toggle"><input type="checkbox" id="muteToggle"><label for="muteToggle">🔇 Mute Buzzer</label></div>
+      <div class="toggle"><input type="checkbox" id="idleToggle"><label for="idleToggle">😴 Force Idle Mode</label></div>
       <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
         <label style="font-size:.83rem; color:var(--muted);">Dry Calibration (Raw ADC)</label>
         <input type="number" id="dryCal" placeholder="3200">
@@ -377,7 +553,6 @@
       <div class="kv" style="color:var(--red);">Instability (Vibration)<b id="vibLevel" style="color:var(--red);">--</b></div>
     </div>
 
-    <!-- RANGE ANALYSIS -->
     <div class="card c12">
       <h3>
         <span>Historical Range Analysis & Deep Insights</span>
@@ -398,13 +573,10 @@
         <div class="stat-box"><span>Spread</span><b id="hSpread">--</b></div>
         <div class="stat-box"><span>Points</span><b id="hPts">--</b></div>
       </div>
-      <ul class="insight-list" id="insightList">
-        <li>Waiting for range data...</li>
-      </ul>
+      <ul class="insight-list" id="insightList"><li>Waiting for range data...</li></ul>
       <div class="note" id="histNote">Loading history...</div>
     </div>
 
-    <!-- DEVICE HEALTH -->
     <div class="card c12">
       <h3>Device Health & Telemetry</h3>
       <div style="display:flex; gap:12px; flex-wrap:wrap;">
@@ -420,6 +592,7 @@
         <div class="stat-box"><span>Raw ADC</span><b id="hRaw">--</b><small id="hRawSub">soil sensor</small></div>
         <div class="stat-box"><span>Battery Drain</span><b id="hDrain">--%/h</b><small id="hDrainSub">session est.</small></div>
         <div class="stat-box"><span>Last Epoch</span><b id="hEpoch">--</b><small id="hEpochSub">NTP sync</small></div>
+        <div class="stat-box"><span>Poll Rate</span><b id="hPollRate">--</b><small id="hPollSub">adaptive</small></div>
       </div>
     </div>
   </div>
@@ -427,8 +600,7 @@
 
 <script>
 // ============================================================
-// AUTO MODE: GitHub Pages -> relative data.json
-//            Local ESP32 IP -> /api/data + /api/history
+// MODE DETECTION
 // ============================================================
 const IS_LOCAL =
   location.hostname === 'localhost' ||
@@ -437,12 +609,389 @@ const IS_LOCAL =
   location.hostname.endsWith('.local') ||
   (location.protocol === 'http:' && !location.hostname.includes('github.io'));
 
-const DATA_URL = IS_LOCAL ? '/api/data' : 'data.json';
+const DATA_SOURCES = IS_LOCAL
+  ? ['/api/data']
+  : [
+      'https://raw.githubusercontent.com/Jibsreal/slopenode-data/main/data.json',
+      'data.json'
+    ];
+
 const CMD_URL = 'https://api.github.com/repos/Jibsreal/slopenode-data/contents/cmd.json';
 
 document.getElementById('modeTag').textContent = IS_LOCAL ? 'Local ESP32 mode' : 'GitHub Pages mode';
 
-// ---------- STATE ----------
+// ============================================================
+// TOAST SYSTEM
+// ============================================================
+function showToast(title, body, type = 'info', duration = 4000) {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<div>${title}</div>${body ? `<small>${body}</small>` : ''}`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 350);
+  }, duration);
+}
+
+// ============================================================
+// ALERT ENGINE
+// ============================================================
+const AlertEngine = {
+  DEFAULTS: {
+    thMoistureWarn: 70, thMoistureDanger: 85,
+    thTiltWarn: 8, thTiltDanger: 15,
+    thVibWarn: 0.8, thVibDanger: 2.0,
+    thBatLow: 20, thBatCrit: 10,
+    chSound: true, chNotify: true, chVoice: false, chVibrate: true
+  },
+  settings: {},
+  thresholds: {},
+  history: [],
+  state: { activeKeys: {}, snoozeUntil: 0, lastSoundAt: 0, lastVoiceAt: 0 },
+  audioCtx: null,
+  voiceUnlocked: false,
+
+  init() {
+    try { this.settings = JSON.parse(localStorage.getItem('slopenode.settings') || '{}'); } catch { this.settings = {}; }
+    try { this.history = JSON.parse(localStorage.getItem('slopenode.alerts') || '[]'); } catch { this.history = []; }
+
+    // Load threshold + channel values into UI
+    Object.keys(this.DEFAULTS).forEach(k => {
+      const v = this.settings[k] !== undefined ? this.settings[k] : this.DEFAULTS[k];
+      const el = document.getElementById(k);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = v;
+      else el.value = v;
+    });
+
+    // Bind change listeners
+    Object.keys(this.DEFAULTS).forEach(k => {
+      const el = document.getElementById(k);
+      if (!el) return;
+      el.addEventListener('change', () => this.saveSettings());
+    });
+
+    // Notification permission status
+    this.updateNotifStatus();
+    this.renderHistory();
+  },
+
+  saveSettings(showToast = false) {
+    const s = {};
+    Object.keys(this.DEFAULTS).forEach(k => {
+      const el = document.getElementById(k);
+      if (!el) { s[k] = this.DEFAULTS[k]; return; }
+      if (el.type === 'checkbox') s[k] = el.checked;
+      else s[k] = parseFloat(el.value) || this.DEFAULTS[k];
+    });
+    this.settings = s;
+    localStorage.setItem('slopenode.settings', JSON.stringify(s));
+    if (showToast) showToast('✅ Settings saved', 'Thresholds & channels updated', 'info', 2500);
+  },
+
+  resetDefaults() {
+    localStorage.removeItem('slopenode.settings');
+    this.settings = {};
+    Object.keys(this.DEFAULTS).forEach(k => {
+      const el = document.getElementById(k);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = this.DEFAULTS[k];
+      else el.value = this.DEFAULTS[k];
+    });
+    showToast('↩️ Defaults restored', 'All thresholds back to factory values', 'info');
+  },
+
+  thresholdsFromUI() {
+    const t = {};
+    ['thMoistureWarn','thMoistureDanger','thTiltWarn','thTiltDanger','thVibWarn','thVibDanger','thBatLow','thBatCrit'].forEach(k => {
+      const el = document.getElementById(k);
+      t[k] = el ? (parseFloat(el.value) || this.DEFAULTS[k]) : this.DEFAULTS[k];
+    });
+    return t;
+  },
+
+  updateNotifStatus() {
+    const el = document.getElementById('notifStatus');
+    if (!('Notification' in window)) {
+      el.textContent = '❌ Not supported in this browser';
+      el.className = '';
+      return;
+    }
+    const p = Notification.permission;
+    if (p === 'granted') { el.textContent = '✅ Granted'; el.className = 'granted'; }
+    else if (p === 'denied') { el.textContent = '🚫 Denied (check browser settings)'; el.className = 'denied'; }
+    else { el.textContent = '⏳ Not requested'; el.className = ''; }
+  },
+
+  async requestNotification() {
+    if (!('Notification' in window)) {
+      showToast('❌ Not supported', 'This browser lacks Notification API', 'danger');
+      return;
+    }
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+      showToast('⚠️ Requires HTTPS', 'Notifications only work on HTTPS or localhost. GitHub Pages ✅, local IP over HTTP ❌', 'warn', 6000);
+      return;
+    }
+    try {
+      const p = await Notification.requestPermission();
+      this.updateNotifStatus();
+      if (p === 'granted') {
+        showToast('✅ Notifications enabled', 'You will receive alerts here and on your OS', 'info');
+        new Notification('SlopeNode', { body: 'Test notification — alerts will appear like this! 🚨', icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="90" font-size="90">⛰️</text></svg>' });
+      } else {
+        showToast('🚫 Permission denied', 'Enable via browser settings to receive alerts', 'warn');
+      }
+    } catch (e) {
+      showToast('❌ Error', e.message, 'danger');
+    }
+  },
+
+  playSound(level) {
+    if (!this.settings.chSound) return;
+    if (Date.now() < this.state.snoozeUntil) return;
+    // Throttle danger repeat: 3s
+    if (level === 'danger' || level === 'critical') {
+      if (Date.now() - this.state.lastSoundAt < 2500) return;
+      this.state.lastSoundAt = Date.now();
+    }
+    try {
+      if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+      const ctx = this.audioCtx;
+
+      if (level === 'info') {
+        this.tone(ctx, 660, 0.12, 0.15);
+        this.tone(ctx, 880, 0.12, 0.15, 0.15);
+      } else if (level === 'warn') {
+        this.tone(ctx, 700, 0.15, 0.25);
+        this.tone(ctx, 700, 0.15, 0.25, 0.2);
+      } else if (level === 'danger') {
+        for (let i = 0; i < 4; i++) this.tone(ctx, 950, 0.12, 0.3, i * 0.16);
+        this.tone(ctx, 1400, 0.4, 0.35, 0.72);
+      } else if (level === 'critical') {
+        // Siren sweep
+        for (let i = 0; i < 6; i++) {
+          this.tone(ctx, 600 + (i % 2) * 500, 0.14, 0.35, i * 0.18);
+        }
+      }
+    } catch (e) { console.warn('sound failed', e); }
+  },
+
+  tone(ctx, freq, dur, vol, delay = 0) {
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.linearRampToValueAtTime(0, t0 + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  },
+
+  notify(title, body, level) {
+    if (!this.settings.chNotify) return;
+    if (Date.now() < this.state.snoozeUntil) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      new Notification(`SlopeNode ${level === 'critical' ? '☠️' : level === 'danger' ? '🚨' : level === 'warn' ? '⚠️' : 'ℹ️'} ${title}`, {
+        body,
+        tag: 'slopenode-alert',
+        requireInteraction: level === 'critical' || level === 'danger',
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="90" font-size="90">⛰️</text></svg>'
+      });
+    } catch (e) { console.warn('notif failed', e); }
+  },
+
+  speak(text) {
+    if (!this.settings.chVoice) return;
+    if (Date.now() < this.state.snoozeUntil) return;
+    if (!('speechSynthesis' in window)) return;
+    if (Date.now() - this.state.lastVoiceAt < 4000) return;
+    this.state.lastVoiceAt = Date.now();
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05; u.pitch = 1.0; u.volume = 1.0;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) { console.warn('voice failed', e); }
+  },
+
+  vibrate(pattern) {
+    if (!this.settings.chVibrate) return;
+    if (Date.now() < this.state.snoozeUntil) return;
+    if (!('vibrate' in navigator)) return;
+    try { navigator.vibrate(pattern); } catch (e) {}
+  },
+
+  acknowledge() {
+    this.state.snoozeUntil = Date.now() + 5 * 60 * 1000;
+    this.updateSnoozeBanner();
+    showToast('🔇 Snoozed for 5 min', 'Alerts muted — visual warnings still show', 'info');
+    if (speechSynthesis) speechSynthesis.cancel();
+  },
+
+  updateSnoozeBanner() {
+    const b = document.getElementById('snoozeBanner');
+    if (Date.now() < this.state.snoozeUntil) {
+      b.classList.add('show');
+      const t = new Date(this.state.snoozeUntil);
+      document.getElementById('snoozeUntil').textContent = t.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    } else {
+      b.classList.remove('show');
+    }
+  },
+
+  // Evaluate current data against thresholds
+  evaluate(d, analysis) {
+    const t = this.thresholdsFromUI();
+    const alerts = [];
+
+    if ((d.moisture || 0) >= t.thMoistureDanger) alerts.push({ key: 'moisture-danger', level: 'danger', title: 'Soil Saturated', msg: `Moisture ${d.moisture.toFixed(1)}% ≥ ${t.thMoistureDanger}%` });
+    else if ((d.moisture || 0) >= t.thMoistureWarn) alerts.push({ key: 'moisture-warn', level: 'warn', title: 'Soil Wet', msg: `Moisture ${d.moisture.toFixed(1)}% ≥ ${t.thMoistureWarn}%` });
+
+    if ((d.tilt || 0) >= t.thTiltDanger) alerts.push({ key: 'tilt-danger', level: 'danger', title: 'Slope Failing', msg: `Tilt ${d.tilt.toFixed(1)}° ≥ ${t.thTiltDanger}°` });
+    else if ((d.tilt || 0) >= t.thTiltWarn) alerts.push({ key: 'tilt-warn', level: 'warn', title: 'Tilt Rising', msg: `Tilt ${d.tilt.toFixed(1)}° ≥ ${t.thTiltWarn}°` });
+
+    const vib = analysis?.vibration || 0;
+    if (vib >= t.thVibDanger) alerts.push({ key: 'vib-danger', level: 'danger', title: 'Ground Shaking', msg: `Vibration ${vib.toFixed(2)} m/s² ≥ ${t.thVibDanger}` });
+    else if (vib >= t.thVibWarn) alerts.push({ key: 'vib-warn', level: 'warn', title: 'Micro-Tremors', msg: `Vibration ${vib.toFixed(2)} m/s² ≥ ${t.thVibWarn}` });
+
+    if ((d.battery || 100) <= t.thBatCrit) alerts.push({ key: 'bat-critical', level: 'critical', title: 'Battery Critical', msg: `${d.battery.toFixed(1)}% ≤ ${t.thBatCrit}%` });
+    else if ((d.battery || 100) <= t.thBatLow) alerts.push({ key: 'bat-low', level: 'warn', title: 'Battery Low', msg: `${d.battery.toFixed(1)}% ≤ ${t.thBatLow}%` });
+
+    if (d.status === 'DANGER') alerts.push({ key: 'status-danger', level: 'danger', title: 'Device DANGER', msg: 'ESP32 reports DANGER status' });
+    else if (d.status === 'FAULT') alerts.push({ key: 'status-fault', level: 'critical', title: 'Sensor Fault', msg: 'ESP32 soil sensor fault' });
+
+    return alerts;
+  },
+
+  process(d, analysis) {
+    const alerts = this.evaluate(d, analysis);
+    const now = Date.now();
+
+    // Track which keys are new
+    const activeNow = {};
+    alerts.forEach(a => {
+      const firstTime = !this.state.activeKeys[a.key];
+      activeNow[a.key] = true;
+
+      // Always log new alerts
+      if (firstTime) {
+        this.log(a, d);
+        this.playSound(a.level);
+        this.notify(a.title, a.msg, a.level);
+        this.speak(a.level === 'critical' ? `Critical alert. ${a.title}` : a.level === 'danger' ? `Danger. ${a.title}` : a.level === 'warn' ? `Warning. ${a.title}` : a.title);
+        if (a.level === 'danger' || a.level === 'critical') {
+          this.vibrate([200, 100, 200, 100, 400]);
+          showToast(`🚨 ${a.title}`, a.msg, 'danger', 8000);
+        } else if (a.level === 'warn') {
+          this.vibrate([150, 80, 150]);
+          showToast(`⚠️ ${a.title}`, a.msg, 'warn', 5000);
+        } else {
+          showToast(`ℹ️ ${a.title}`, a.msg, 'info', 4000);
+        }
+      } else {
+        // Re-alert danger/critical periodically
+        if ((a.level === 'danger' || a.level === 'critical') && now - this.state.lastSoundAt > 2800) {
+          this.playSound(a.level);
+        }
+      }
+    });
+
+    // Clear keys no longer active (so next occurrence fires again)
+    Object.keys(this.state.activeKeys).forEach(k => {
+      if (!activeNow[k]) delete this.state.activeKeys[k];
+    });
+    Object.keys(activeNow).forEach(k => { this.state.activeKeys[k] = true; });
+
+    return alerts;
+  },
+
+  log(alert, d) {
+    const entry = {
+      time: new Date().toISOString(),
+      level: alert.level,
+      title: alert.title,
+      msg: alert.msg,
+      moisture: d.moisture, tilt: d.tilt, battery: d.battery
+    };
+    this.history.unshift(entry);
+    if (this.history.length > 200) this.history = this.history.slice(0, 200);
+    localStorage.setItem('slopenode.alerts', JSON.stringify(this.history));
+    this.renderHistory();
+  },
+
+  renderHistory() {
+    const el = document.getElementById('alertHistory');
+    document.getElementById('alertCount').textContent = this.history.length;
+    if (!this.history.length) {
+      el.innerHTML = '<div class="empty-msg">No alerts triggered yet. All good 🌿</div>';
+      return;
+    }
+    el.innerHTML = this.history.slice(0, 50).map(a => {
+      const dt = new Date(a.time);
+      const t = dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      return `<div class="entry ${a.level}">
+        <div><b>${a.title}</b> — ${a.msg}</div>
+        <small>${t}</small>
+      </div>`;
+    }).join('');
+  },
+
+  clearHistory() {
+    if (!confirm('Clear all alert history?')) return;
+    this.history = [];
+    localStorage.removeItem('slopenode.alerts');
+    this.renderHistory();
+  },
+
+  exportHistory() {
+    if (!this.history.length) { alert('No alerts to export'); return; }
+    const lines = this.history.map(a =>
+      `[${a.time}] ${a.level.toUpperCase()} - ${a.title}: ${a.msg} (moist=${a.moisture}, tilt=${a.tilt}, bat=${a.battery})`
+    ).join('\n');
+    const blob = new Blob([lines], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `slopenode-alerts-${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  test(level) {
+    // Ensure audio context is unlocked on user gesture
+    try {
+      if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+    } catch (e) {}
+    const samples = {
+      info: { title: 'Test Info', msg: 'This is an informational alert' },
+      warn: { title: 'Test Warning', msg: 'Moisture elevated (test)' },
+      danger: { title: 'Test Danger', msg: 'Slope angle failing (test)' },
+      critical: { title: 'Test Critical', msg: 'Critical alert simulation' }
+    };
+    const s = samples[level] || samples.info;
+    this.state.activeKeys = {}; // allow re-fire
+    this.state.lastSoundAt = 0;
+    this.log({ level, title: s.title, msg: s.msg }, { moisture: 0, tilt: 0, battery: 100 });
+    this.playSound(level);
+    this.notify(s.title, s.msg, level);
+    this.speak(`${level === 'critical' ? 'Critical alert' : level === 'danger' ? 'Danger alert' : level === 'warn' ? 'Warning alert' : 'Info alert'}. ${s.title}`);
+    if (level === 'danger' || level === 'critical') this.vibrate([200, 100, 200, 100, 400]);
+    else this.vibrate([150, 80, 150]);
+    showToast(`Test ${level.toUpperCase()}`, s.title, level === 'info' ? 'info' : level === 'warn' ? 'warn' : 'danger', 4000);
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
 let chart, histChart;
 let lastFetchTime = Date.now();
 let lastKnownBattery = 100;
@@ -456,19 +1005,14 @@ let liveMoistBuf = [];
 let liveTiltBuf = [];
 let batterySessionStart = null;
 let lastFunTick = 0;
+let lastFingerprint = '';
+let lastUIValueCache = {};
+let lastDataReceived = 0;
+let dataChangeCount = 0;
 
-// ---------- OFFLINE WATCHDOG ----------
-setInterval(() => {
-  if (Date.now() - lastFetchTime > 90000 && !isOffline) {
-    isOffline = true;
-    document.getElementById('offlineOverlay').style.display = 'flex';
-    document.getElementById('offlineReason').textContent = lastKnownBattery <= 2
-      ? "Battery reached 0%. Device shut down."
-      : "No data received for 90 seconds. Check power or WiFi.";
-  }
-}, 10000);
-
-// ---------- CHARTS ----------
+// ============================================================
+// CHART INIT
+// ============================================================
 function initCharts() {
   chart = new Chart(document.getElementById('liveChart').getContext('2d'), {
     type: 'line',
@@ -514,7 +1058,9 @@ function initCharts() {
   });
 }
 
-// ---------- HELPERS ----------
+// ============================================================
+// HELPERS
+// ============================================================
 function setBars(id, v) {
   const w = Math.min(Math.abs(v) / 20, 1) * 50;
   const el = document.getElementById(id);
@@ -541,7 +1087,6 @@ function setVector(id, valId, pct) {
 
 function updateRssiBars(rssi) {
   const bars = document.querySelectorAll('#rssiBars i');
-  // -90 poor -> -40 excellent
   const norm = Math.max(0, Math.min(1, (rssi + 95) / 55));
   const lit = Math.round(norm * 5);
   bars.forEach((b, i) => {
@@ -550,7 +1095,50 @@ function updateRssiBars(rssi) {
   });
 }
 
-// ---------- SILLY TICKER & MASCOT ----------
+// Flash a value when it changes
+function setIfChanged(id, newText) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (lastUIValueCache[id] === newText) return;
+  lastUIValueCache[id] = newText;
+  el.textContent = newText;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+
+// ============================================================
+// LIVE INDICATOR
+// ============================================================
+function setLiveStatus(state) {
+  const badge = document.getElementById('liveBadge');
+  const text = document.getElementById('liveBadgeText');
+  badge.classList.remove('live', 'receiving');
+  if (state === 'receiving') {
+    badge.classList.add('receiving');
+    text.textContent = 'NEW DATA';
+  } else if (state === 'live') {
+    badge.classList.add('live');
+    text.textContent = 'LIVE';
+  } else {
+    text.textContent = 'SYNCING';
+  }
+}
+
+function pulseNewData() {
+  setLiveStatus('receiving');
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(c => {
+    c.classList.remove('pulse-new');
+    void c.offsetWidth;
+    c.classList.add('pulse-new');
+  });
+  setTimeout(() => setLiveStatus('live'), 1500);
+}
+
+// ============================================================
+// FUN TICKER
+// ============================================================
 const FUN_LINES = {
   safe: [
     "Mountain is chilling 😎⛰️",
@@ -590,16 +1178,9 @@ function updateFunTicker(risk) {
 
 function updateMascot(risk, tilt, vibration) {
   const m = document.getElementById('mascot');
-  if (risk >= 75) {
-    m.textContent = '😱';
-    m.classList.add('scared');
-  } else if (risk >= 40) {
-    m.textContent = '😰';
-    m.classList.remove('scared');
-  } else {
-    m.textContent = '⛰️';
-    m.classList.remove('scared');
-  }
+  if (risk >= 75) { m.textContent = '😱'; m.classList.add('scared'); }
+  else if (risk >= 40) { m.textContent = '😰'; m.classList.remove('scared'); }
+  else { m.textContent = '⛰️'; m.classList.remove('scared'); }
   const mood = document.getElementById('tiltMood');
   if (tilt > 15) mood.textContent = '😱';
   else if (tilt > 8) mood.textContent = '😬';
@@ -607,17 +1188,17 @@ function updateMascot(risk, tilt, vibration) {
   else mood.textContent = '😌';
 }
 
-// ---------- PREDICTIVE ENGINE ----------
+// ============================================================
+// PREDICTIVE ANALYSIS
+// ============================================================
 function runPredictiveAnalysis(d) {
   const now = Date.now();
-  let risk = 0;
-  let reasons = [];
+  let risk = 0, reasons = [];
 
   const accelMag = Math.sqrt((d.accX||0)**2 + (d.accY||0)**2 + (d.accZ||0)**2);
   const vibration = Math.abs(accelMag - 9.8);
   document.getElementById('vibLevel').textContent = vibration.toFixed(2) + ' m/s²';
 
-  // Risk vectors
   let vWater = Math.max(0, Math.min(100, (d.moisture || 0)));
   let vTilt = Math.max(0, Math.min(100, ((d.tilt || 0) / 30) * 100));
   let vVib = Math.max(0, Math.min(100, (vibration / 3) * 100));
@@ -643,20 +1224,16 @@ function runPredictiveAnalysis(d) {
       vRate = Math.max(0, Math.min(100, (Math.abs(mRate) * 4000 + Math.abs(tRate) * 2000)));
 
       if (mRate > 0.01) {
-        rainPred.textContent = "🌧️ HEAVY RAIN DETECTED";
-        rainPred.style.color = "var(--red)";
+        rainPred.textContent = "🌧️ HEAVY RAIN DETECTED"; rainPred.style.color = "var(--red)";
         const tw = (85 - d.moisture) / mRate;
         if (tw < etaSecs) { etaSecs = tw; etaReason = "Heavy rain waterlogging"; }
         risk += 15;
       } else if (mRate > 0.002) {
-        rainPred.textContent = "🌦️ Light Rain / Dampening";
-        rainPred.style.color = "var(--yellow)";
+        rainPred.textContent = "🌦️ Light Rain / Dampening"; rainPred.style.color = "var(--yellow)";
       } else if (mRate < -0.002) {
-        rainPred.textContent = "☀️ Dry / Evaporating";
-        rainPred.style.color = "var(--green)";
+        rainPred.textContent = "☀️ Dry / Evaporating"; rainPred.style.color = "var(--green)";
       } else {
-        rainPred.textContent = "⛅ Stable Humidity";
-        rainPred.style.color = "var(--blue)";
+        rainPred.textContent = "⛅ Stable Humidity"; rainPred.style.color = "var(--blue)";
       }
 
       if (tRate > 0.005) {
@@ -665,11 +1242,9 @@ function runPredictiveAnalysis(d) {
         risk += 20;
       }
     }
-  } else {
-    rainPred.textContent = "Analyzing...";
   }
 
-  // Factor of Safety proxy (10 = super stable, <1.5 = danger)
+  // Factor of Safety proxy
   let fs = 10;
   fs -= (d.moisture || 0) / 100 * 3.0;
   fs -= (d.tilt || 0) / 30 * 2.0;
@@ -684,11 +1259,8 @@ function runPredictiveAnalysis(d) {
   else if (fs < 3) { fsBadge.style.background = '#fef3c7'; fsBadge.style.color = '#92400e'; fsBadge.style.borderColor = '#fde68a'; }
   else { fsBadge.style.background = '#dcfce7'; fsBadge.style.color = '#065f46'; fsBadge.style.borderColor = '#bbf7d0'; }
 
-  // VWC proxy
-  document.getElementById('vwcText').textContent =
-    `VWC: ${((d.moisture || 0) * 0.45).toFixed(3)} m³/m³`;
+  document.getElementById('vwcText').textContent = `VWC: ${((d.moisture || 0) * 0.45).toFixed(3)} m³/m³`;
 
-  // ETA
   const et = document.getElementById('etaText');
   if (etaSecs !== Infinity && etaSecs > 0) {
     if (etaSecs < 60) et.textContent = `${Math.round(etaSecs)} s`;
@@ -706,17 +1278,14 @@ function runPredictiveAnalysis(d) {
   prevTime = now;
 
   risk = Math.min(100, Math.round(risk));
-  document.getElementById('riskScore').textContent = risk;
+  setIfChanged('riskScore', String(risk));
 
-  // Pop animation if changed
-  const rsEl = document.getElementById('riskScore');
   if (risk !== lastRisk) {
+    const rsEl = document.getElementById('riskScore');
     rsEl.classList.remove('pop');
     void rsEl.offsetWidth;
     rsEl.classList.add('pop');
   }
-
-  // If risk dropped into safe from danger, throw confetti
   if (lastRisk >= 40 && risk < 40) spawnConfetti();
   lastRisk = risk;
 
@@ -728,17 +1297,23 @@ function runPredictiveAnalysis(d) {
     rBar.style.background = 'linear-gradient(90deg,#ef4444,#dc2626)';
     riskText.style.color = 'var(--red)';
     riskText.textContent = reasons.length ? reasons.join(" + ") : "CRITICAL LANDSLIDE RISK";
-    if (!evacActive) { evacActive = true; document.getElementById('evacOverlay').style.display = 'flex'; }
+    if (!evacActive) {
+      evacActive = true;
+      document.getElementById('evacOverlay').style.display = 'flex';
+    }
+    flashTitle(true);
   } else if (risk >= 40) {
     rBar.style.background = 'linear-gradient(90deg,#f59e0b,#fbbf24)';
     riskText.style.color = 'var(--yellow)';
     riskText.textContent = "Warning: " + (reasons.join(", ") || "Ground unstable");
     if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
+    flashTitle(false);
   } else {
     rBar.style.background = 'linear-gradient(90deg,#10b981,#34d399)';
     riskText.style.color = 'var(--green)';
     riskText.textContent = "Stable & Safe";
     if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
+    flashTitle(false);
   }
 
   setVector('vWater', 'vWaterV', vWater);
@@ -746,41 +1321,57 @@ function runPredictiveAnalysis(d) {
   setVector('vVib', 'vVibV', vVib);
   setVector('vRate', 'vRateV', vRate);
 
-  // Shake animation on high vibration / danger
   const wrap = document.getElementById('mainWrap');
   if (vibration > 1.2 || risk >= 75) wrap.classList.add('shake');
   else wrap.classList.remove('shake');
 
-  // Mascot + ticker
   updateMascot(risk, d.tilt || 0, vibration);
   updateFunTicker(risk);
 
-  // Projection 15 min (from live buffer)
+  // Projection
   let projM = d.moisture, projT = d.tilt;
   if (liveMoistBuf.length >= 4) {
     const n = liveMoistBuf.length;
     const first = liveMoistBuf[0], last = liveMoistBuf[n - 1];
     const firstT = liveTiltBuf[0], lastT = liveTiltBuf[n - 1];
-    // extrapolate 15 points ahead (30s fetch => ~7.5 min; scale to 1h forecast)
     projM = Math.max(0, Math.min(100, last + (last - first) * 2));
     projT = Math.max(0, Math.min(45, lastT + (lastT - firstT) * 2));
   }
   document.getElementById('projText').textContent = `${projM.toFixed(1)}% / ${projT.toFixed(1)}°`;
-  document.getElementById('projSub').textContent = (projM > d.moisture + 1) ? '📈 moisture rising' : (projM < d.moisture - 1) ? '📉 moisture drying' : '➖ stable';
+  document.getElementById('projSub').textContent =
+    (projM > d.moisture + 1) ? '📈 moisture rising' :
+    (projM < d.moisture - 1) ? '📉 moisture drying' : '➖ stable';
 
-  // Update live chart with projection placeholder
   const dsProj = chart.data.datasets[2];
-  if (chart.data.labels.length > 0) {
-    dsProj.data[chart.data.labels.length - 1] = projM;
-  }
+  if (chart.data.labels.length > 0) dsProj.data[chart.data.labels.length - 1] = projM;
 
-  // FX mode
   setFxMode(risk, d.moisture, mRate, vibration);
 
   return { risk, fs, vWater, vTilt, vVib, vRate, mRate, tRate, vibration };
 }
 
-// ---------- RANGE HELPERS ----------
+// ============================================================
+// TITLE BAR FLASH ON DANGER
+// ============================================================
+let titleFlashTimer = null;
+const ORIGINAL_TITLE = document.title;
+function flashTitle(on) {
+  if (on && !titleFlashTimer) {
+    let show = true;
+    titleFlashTimer = setInterval(() => {
+      document.title = show ? '🚨 DANGER — SlopeNode' : ORIGINAL_TITLE;
+      show = !show;
+    }, 800);
+  } else if (!on && titleFlashTimer) {
+    clearInterval(titleFlashTimer);
+    titleFlashTimer = null;
+    document.title = ORIGINAL_TITLE;
+  }
+}
+
+// ============================================================
+// RANGE RENDERING
+// ============================================================
 function normPoints(pts) {
   return (pts || []).map(p => {
     if (Array.isArray(p)) return { t: p[0], m: p[1], ti: p[2] };
@@ -792,7 +1383,6 @@ function renderRange(range, obj) {
   currentRange = range;
   const pts = normPoints(obj.pts || obj.points || []);
   const covered = obj.coveredText || (obj.count != null ? obj.count + ' pts' : '');
-
   document.getElementById('rangeCoverBadge').textContent = covered ? 'Covered: ' + covered : '';
 
   if (!pts.length) {
@@ -800,7 +1390,7 @@ function renderRange(range, obj) {
     histChart.data.datasets[0].data = [];
     histChart.data.datasets[1].data = [];
     histChart.update();
-    document.getElementById('histNote').textContent = 'No history points for ' + range + ' yet. Data logs every 10–30s; NTP sync needed for long ranges.';
+    document.getElementById('histNote').textContent = 'No history points for ' + range + ' yet.';
     document.getElementById('insightList').innerHTML = '<li>Waiting for log data to generate insights...</li>';
     return;
   }
@@ -828,13 +1418,11 @@ function renderRange(range, obj) {
   document.getElementById('hSpread').textContent = (Number(maxM) - Number(minM)).toFixed(1) + '%';
   document.getElementById('hPts').textContent = obj.count != null ? obj.count : pts.length;
 
-  // Insights generation
   const insights = [];
   const spread = maxM - minM;
   const firstM = pts[0].m, lastM = pts[pts.length - 1].m;
   const deltaM = lastM - firstM;
 
-  // Peak tilt point
   let peakIdx = 0;
   for (let i = 1; i < pts.length; i++) if (pts[i].ti > pts[peakIdx].ti) peakIdx = i;
   const peakTime = new Date(pts[peakIdx].t * 1000).toLocaleString();
@@ -843,55 +1431,36 @@ function renderRange(range, obj) {
   else if (deltaM < -5) insights.push({ cls: '', text: `📉 Moisture dropped by ${deltaM.toFixed(1)}% over ${range} — drying out nicely.` });
   else insights.push({ cls: '', text: `➖ Moisture mostly stable (Δ ${deltaM >= 0 ? '+' : ''}${deltaM.toFixed(1)}%) over ${range}.` });
 
-  if (spread > 35) insights.push({ cls: 'warn', text: `🌊 High swing: ${spread.toFixed(1)}% between min and max moisture — unstable water exposure.` });
+  if (spread > 35) insights.push({ cls: 'warn', text: `🌊 High swing: ${spread.toFixed(1)}% between min and max — unstable water exposure.` });
   else if (spread < 5) insights.push({ cls: '', text: `🧊 Low variation (${spread.toFixed(1)}% spread) — calm soil conditions.` });
 
-  if (maxTilt > 15) insights.push({ cls: 'danger', text: `🚨 Peak tilt reached ${maxTilt.toFixed(1)}° at ${peakTime} — exceeds safe slope angle!` });
+  if (maxTilt > 15) insights.push({ cls: 'danger', text: `🚨 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — exceeds safe slope angle!` });
   else if (maxTilt > 8) insights.push({ cls: 'warn', text: `📐 Peak tilt ${maxTilt.toFixed(1)}° at ${peakTime} — monitor for creep.` });
   else insights.push({ cls: '', text: `✅ Max tilt stayed low (${maxTilt.toFixed(1)}°) — slope geometry is stable.` });
 
-  // Volatility (std dev)
   const mean = pts.reduce((a, b) => a + b.m, 0) / pts.length;
   const std = Math.sqrt(pts.reduce((a, b) => a + Math.pow(b.m - mean, 2), 0) / pts.length);
-  insights.push({
-    cls: std > 15 ? 'warn' : '',
-    text: `📊 Volatility (σ): ${std.toFixed(1)}% moisture — ${std > 15 ? 'choppy readings' : std > 5 ? 'moderate noise' : 'very steady'}.`
-  });
+  insights.push({ cls: std > 15 ? 'warn' : '', text: `📊 Volatility (σ): ${std.toFixed(1)}% — ${std > 15 ? 'choppy readings' : std > 5 ? 'moderate noise' : 'very steady'}.` });
 
-  // Tilt trend
   const deltaT = pts[pts.length - 1].ti - pts[0].ti;
-  if (deltaT > 2) insights.push({ cls: 'danger', text: `⚠️ Tilt drifted +${deltaT.toFixed(1)}° over ${range} — possible ground creep/slip.` });
+  if (deltaT > 2) insights.push({ cls: 'danger', text: `⚠️ Tilt drifted +${deltaT.toFixed(1)}° over ${range} — possible creep/slip.` });
   else if (deltaT < -2) insights.push({ cls: '', text: `↩️ Tilt settled back by ${deltaT.toFixed(1)}° over ${range}.` });
 
-  const ul = document.getElementById('insightList');
-  ul.innerHTML = insights.map(i => `<li class="${i.cls}">${i.text}</li>`).join('');
+  document.getElementById('insightList').innerHTML = insights.map(i => `<li class="${i.cls}">${i.text}</li>`).join('');
 
   const cov = obj.coveredText ? ` · Covered: ${obj.coveredText}` : '';
   document.getElementById('histNote').textContent =
     IS_LOCAL ? `Loaded from ESP32 /api/history${cov}` : `Loaded from data.json hist.${range}${cov}`;
 }
 
-function renderRangeFromRangeObj(range, obj) {
-  renderRange(range, obj);
-}
-
 function renderOverview(hist) {
-  const ranges = ['1h', '24h', '7d', '30d'];
-  ranges.forEach(r => {
+  ['1h', '24h', '7d', '30d'].forEach(r => {
     const obj = hist && hist[r];
     const avgEl = document.getElementById('ov' + r + 'Avg');
     const subEl = document.getElementById('ov' + r + 'Sub');
-    if (!obj) {
-      avgEl.textContent = '--';
-      subEl.textContent = 'no data yet';
-      return;
-    }
+    if (!obj) { avgEl.textContent = '--'; subEl.textContent = 'no data yet'; return; }
     const pts = normPoints(obj.pts || obj.points || []);
-    if (!pts.length && !obj.count) {
-      avgEl.textContent = '--';
-      subEl.textContent = '0 pts';
-      return;
-    }
+    if (!pts.length && !obj.count) { avgEl.textContent = '--'; subEl.textContent = '0 pts'; return; }
     avgEl.textContent = Number(obj.avg || 0).toFixed(1) + '%';
     const spread = (Number(obj.max || 0) - Number(obj.min || 0)).toFixed(1);
     subEl.textContent = `spread ${spread}% · tilt ${Number(obj.maxTilt || 0).toFixed(1)}°`;
@@ -923,153 +1492,271 @@ async function fetchLocalHistory(range) {
   }
 }
 
-// ---------- MAIN DATA FETCH ----------
-async function fetchData() {
-  try {
-    const r = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error('Data not ready');
-    const d = await r.json();
+// ============================================================
+// POLLER (adaptive fast refresh)
+// ============================================================
+const Poller = {
+  MIN_LOCAL: 1000,
+  MIN_REMOTE: 3500,
+  MAX_REMOTE: 12000,
+  current: 3000,
+  noChangeCount: 0,
+  errorCount: 0,
+  timer: null,
+  consecutiveErrors: 0,
 
-    lastFetchTime = Date.now();
-    if (isOffline) {
-      isOffline = false;
-      document.getElementById('offlineOverlay').style.display = 'none';
+  start() {
+    this.current = IS_LOCAL ? this.MIN_LOCAL : this.MIN_REMOTE;
+    this.schedule();
+  },
+
+  schedule() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.tick(), this.current);
+  },
+
+  async forceNow() {
+    clearTimeout(this.timer);
+    await this.tick();
+  },
+
+  async tick() {
+    try {
+      const data = await this.fetchLatest();
+      if (!data) { this.onError(); return; }
+      this.onSuccess(data);
+    } catch (e) {
+      console.error(e);
+      this.onError();
     }
+    this.schedule();
+    // Update poll rate display
+    document.getElementById('hPollRate').textContent = (this.current / 1000).toFixed(1) + 's';
+    document.getElementById('hPollSub').textContent = this.consecutiveErrors > 0 ? `${this.consecutiveErrors} errors` : 'adaptive';
+  },
 
-    // Battery session start
-    if (batterySessionStart === null && d.battery != null) {
-      batterySessionStart = { b: d.battery, t: Date.now() };
+  async fetchLatest() {
+    for (const url of DATA_SOURCES) {
+      try {
+        const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } });
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (d && typeof d === 'object') return d;
+      } catch (e) { /* try next */ }
     }
+    return null;
+  },
 
-    lastKnownBattery = d.battery !== undefined ? d.battery : 100;
-    document.getElementById('batPct').textContent = lastKnownBattery.toFixed(0) + '%';
-    document.getElementById('batteryPill').style.color = lastKnownBattery < 20 ? 'var(--red)' : '#0369a1';
+  onSuccess(d) {
+    this.consecutiveErrors = 0;
+    const fp = `${d.epoch || 0}|${d.uptime || 0}|${d.moisture || 0}|${d.tilt || 0}|${d.status || ''}`;
+    const isNew = fp !== lastFingerprint;
 
-    document.getElementById('sMin').textContent = (d.minMoisture || 0).toFixed(1) + '%';
-    document.getElementById('sAvg').textContent = (d.avgMoisture || 0).toFixed(1) + '%';
-    document.getElementById('sMax').textContent = (d.maxMoisture || 0).toFixed(1) + '%';
-    document.getElementById('sTrend').textContent = (d.trend || 'steady').toUpperCase();
+    if (isNew) {
+      lastFingerprint = fp;
+      lastDataReceived = Date.now();
+      dataChangeCount++;
+      this.noChangeCount = 0;
+      // Speed up polling when changes are frequent
+      if (IS_LOCAL) this.current = this.MIN_LOCAL;
+      else this.current = Math.max(this.MIN_REMOTE, this.current * 0.8);
 
-    if (document.activeElement !== document.getElementById('dryCal')) document.getElementById('dryCal').value = d.dryCal || 3200;
-    if (document.activeElement !== document.getElementById('wetCal')) document.getElementById('wetCal').value = d.wetCal || 1300;
+      processData(d);
+      pulseNewData();
 
-    const statusPill = document.getElementById('statusPill');
-    statusPill.textContent = d.status || 'UNKNOWN';
-    statusPill.classList.remove('warn', 'danger');
-    if (d.status === 'WARNING') statusPill.classList.add('warn');
-    else if (d.status === 'DANGER' || d.status === 'FAULT') statusPill.classList.add('danger');
-
-    const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
-    document.getElementById('accX').textContent = f(d.accX, 2);
-    document.getElementById('accY').textContent = f(d.accY, 2);
-    document.getElementById('accZ').textContent = f(d.accZ, 2);
-    document.getElementById('pitch').textContent = f(d.pitch, 1);
-    document.getElementById('roll').textContent  = f(d.roll, 1);
-    document.getElementById('gyroX').textContent = f(d.gyroX, 1);
-    document.getElementById('gyroY').textContent = f(d.gyroY, 1);
-    document.getElementById('gyroZ').textContent = f(d.gyroZ, 1);
-    document.getElementById('temp').textContent  = f(d.temp, 1);
-    document.getElementById('tiltVal').textContent = f(d.tilt, 0);
-
-    setBars('bx', d.accX || 0);
-    setBars('by', d.accY || 0);
-    setBars('bz', d.accZ || 0);
-
-    const s = 80 / 45, bub = document.getElementById('bubble');
-    const shine = document.getElementById('bubbleShine');
-    if (d.mpuOk) {
-      let dx = (d.roll || 0) * s, dy = (d.pitch || 0) * s;
-      const rr = Math.hypot(dx, dy), lim = 75;
-      if (rr > lim) { dx *= lim / rr; dy *= lim / rr; }
-      bub.setAttribute('cx', 100 + dx);
-      bub.setAttribute('cy', 100 + dy);
-      if (shine) {
-        shine.setAttribute('cx', 100 + dx - 4);
-        shine.setAttribute('cy', 100 + dy - 4);
+      // Toast for first load only, and on data change
+      if (dataChangeCount > 1) {
+        showToast('📡 New data received', `Uptime ${fmtDur(d.uptime)} · M:${(d.moisture||0).toFixed(1)}% T:${(d.tilt||0).toFixed(1)}°`, 'info', 2500);
       }
-      bub.style.fill = d.tiltAlert ? 'var(--red)' : 'var(--green)';
-      document.getElementById('tiltTxt').textContent = d.tiltAlert ? 'TILTED ⚠️' : 'level 😌';
+
+      // Broadcast to other tabs
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          const bc = new BroadcastChannel('slopenode');
+          bc.postMessage({ type: 'data', d });
+          bc.close();
+        } catch (e) {}
+      }
     } else {
-      bub.setAttribute('cx', 100); bub.setAttribute('cy', 100);
-      if (shine) { shine.setAttribute('cx', 96); shine.setAttribute('cy', 96); }
-      bub.style.fill = '#94a3b8';
-      document.getElementById('tiltTxt').textContent = 'offline';
+      this.noChangeCount++;
+      // Back off
+      if (!IS_LOCAL && this.noChangeCount > 5) {
+        this.current = Math.min(this.MAX_REMOTE, this.current * 1.15);
+      }
     }
 
-    // Live buffers for projection
-    liveMoistBuf.push(d.moisture || 0);
-    liveTiltBuf.push(d.tilt || 0);
-    if (liveMoistBuf.length > 30) { liveMoistBuf.shift(); liveTiltBuf.shift(); }
+    setLiveStatus(isNew ? 'receiving' : 'live');
+    if (isNew) setTimeout(() => setLiveStatus('live'), 1500);
+  },
 
-    // Live chart
-    chart.data.labels.push('');
-    chart.data.datasets[0].data.push(d.moisture);
-    chart.data.datasets[1].data.push(d.tilt);
-    chart.data.datasets[2].data.push(d.moisture); // will be updated by projection
-    if (chart.data.labels.length > 25) {
-      chart.data.labels.shift();
-      chart.data.datasets.forEach(ds => ds.data.shift());
+  onError() {
+    this.consecutiveErrors++;
+    if (!IS_LOCAL) {
+      this.current = Math.min(this.MAX_REMOTE * 2, this.current * 1.4);
     }
-    chart.update();
-
-    // Predictive analysis (may adjust chart projection)
-    runPredictiveAnalysis(d);
-
-    // History: local mode fetch current range; remote mode uses d.hist
-    if (IS_LOCAL) {
-      fetchLocalHistory(currentRange);
-    } else if (d.hist) {
-      cachedHistory = d.hist;
-      renderOverview(d.hist);
-      if (d.hist[currentRange]) renderRange(currentRange, d.hist[currentRange]);
+    // Offline detection (90s without any success)
+    if (Date.now() - lastFetchTime > 90000 && !isOffline) {
+      isOffline = true;
+      document.getElementById('offlineOverlay').style.display = 'flex';
+      document.getElementById('offlineReason').textContent = lastKnownBattery <= 2
+        ? "Battery reached 0%. Device shut down."
+        : "No data received for 90 seconds. Check power or WiFi.";
     }
-
-    // Device health
-    if (d.rssi != null) {
-      document.getElementById('hRssi').textContent = d.rssi + ' dBm';
-      updateRssiBars(d.rssi);
-    }
-    if (d.freeHeap != null) {
-      document.getElementById('hHeap').textContent = d.freeHeap + ' B';
-      document.getElementById('hHeapSub').textContent =
-        d.freeHeap > 150000 ? 'plenty 🟢' : d.freeHeap > 80000 ? 'okay 🟡' : 'low 🔴';
-    }
-    if (d.uptime != null) {
-      document.getElementById('hUptime').textContent = fmtDur(d.uptime);
-      document.getElementById('hUptimeSub').textContent = 'since boot';
-    }
-    if (d.raw != null) {
-      document.getElementById('hRaw').textContent = d.raw;
-      document.getElementById('hRawSub').textContent = `dry ${d.dryCal || '--'} / wet ${d.wetCal || '--'}`;
-    }
-    if (d.epoch) {
-      const ed = new Date(d.epoch * 1000);
-      document.getElementById('hEpoch').textContent = ed.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-      document.getElementById('hEpochSub').textContent = d.epoch > 1700000000 ? 'NTP synced ✅' : 'not synced';
-    }
-    if (batterySessionStart && Date.now() - batterySessionStart.t > 60000) {
-      const hrs = (Date.now() - batterySessionStart.t) / 3600000;
-      const drop = batterySessionStart.b - lastKnownBattery;
-      const drain = drop / hrs;
-      document.getElementById('hDrain').textContent = (drain >= 0 ? drain.toFixed(2) : '0.00') + '%/h';
-      document.getElementById('hDrainSub').textContent = drop > 0 ? `dropped ${drop.toFixed(1)}%` : 'steady';
-    }
-
-  } catch (e) {
-    console.error(e);
   }
-  setTimeout(fetchData, 30000);
+};
+
+// Offline watchdog (independent of poller)
+setInterval(() => {
+  if (Date.now() - lastFetchTime > 90000 && !isOffline) {
+    isOffline = true;
+    document.getElementById('offlineOverlay').style.display = 'flex';
+    document.getElementById('offlineReason').textContent = lastKnownBattery <= 2
+      ? "Battery reached 0%. Device shut down."
+      : "No data received for 90 seconds. Check power or WiFi.";
+  }
+  // Snooze banner auto-hide
+  AlertEngine.updateSnoozeBanner();
+}, 5000);
+
+// ============================================================
+// MAIN DATA PROCESSING
+// ============================================================
+function processData(d) {
+  lastFetchTime = Date.now();
+  if (isOffline) {
+    isOffline = false;
+    document.getElementById('offlineOverlay').style.display = 'none';
+    showToast('✅ Device back online', 'Data flowing again', 'info');
+  }
+
+  if (batterySessionStart === null && d.battery != null) {
+    batterySessionStart = { b: d.battery, t: Date.now() };
+  }
+
+  lastKnownBattery = d.battery !== undefined ? d.battery : 100;
+  document.getElementById('batPct').textContent = lastKnownBattery.toFixed(0) + '%';
+  document.getElementById('batteryPill').style.color = lastKnownBattery < 20 ? 'var(--red)' : '#0369a1';
+
+  document.getElementById('sMin').textContent = (d.minMoisture || 0).toFixed(1) + '%';
+  document.getElementById('sAvg').textContent = (d.avgMoisture || 0).toFixed(1) + '%';
+  document.getElementById('sMax').textContent = (d.maxMoisture || 0).toFixed(1) + '%';
+  document.getElementById('sTrend').textContent = (d.trend || 'steady').toUpperCase();
+
+  if (document.activeElement !== document.getElementById('dryCal')) document.getElementById('dryCal').value = d.dryCal || 3200;
+  if (document.activeElement !== document.getElementById('wetCal')) document.getElementById('wetCal').value = d.wetCal || 1300;
+
+  const statusPill = document.getElementById('statusPill');
+  statusPill.textContent = d.status || 'UNKNOWN';
+  statusPill.classList.remove('warn', 'danger');
+  if (d.status === 'WARNING') statusPill.classList.add('warn');
+  else if (d.status === 'DANGER' || d.status === 'FAULT') statusPill.classList.add('danger');
+
+  const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
+  setIfChanged('accX', f(d.accX, 2));
+  setIfChanged('accY', f(d.accY, 2));
+  setIfChanged('accZ', f(d.accZ, 2));
+  setIfChanged('pitch', f(d.pitch, 1));
+  setIfChanged('roll', f(d.roll, 1));
+  setIfChanged('gyroX', f(d.gyroX, 1));
+  setIfChanged('gyroY', f(d.gyroY, 1));
+  setIfChanged('gyroZ', f(d.gyroZ, 1));
+  setIfChanged('temp', f(d.temp, 1));
+  setIfChanged('tiltVal', f(d.tilt, 0));
+
+  setBars('bx', d.accX || 0);
+  setBars('by', d.accY || 0);
+  setBars('bz', d.accZ || 0);
+
+  const s = 80 / 45, bub = document.getElementById('bubble');
+  const shine = document.getElementById('bubbleShine');
+  if (d.mpuOk) {
+    let dx = (d.roll || 0) * s, dy = (d.pitch || 0) * s;
+    const rr = Math.hypot(dx, dy), lim = 75;
+    if (rr > lim) { dx *= lim / rr; dy *= lim / rr; }
+    bub.setAttribute('cx', 100 + dx);
+    bub.setAttribute('cy', 100 + dy);
+    if (shine) {
+      shine.setAttribute('cx', 100 + dx - 4);
+      shine.setAttribute('cy', 100 + dy - 4);
+    }
+    bub.style.fill = d.tiltAlert ? 'var(--red)' : 'var(--green)';
+    document.getElementById('tiltTxt').textContent = d.tiltAlert ? 'TILTED ⚠️' : 'level 😌';
+  } else {
+    bub.setAttribute('cx', 100); bub.setAttribute('cy', 100);
+    if (shine) { shine.setAttribute('cx', 96); shine.setAttribute('cy', 96); }
+    bub.style.fill = '#94a3b8';
+    document.getElementById('tiltTxt').textContent = 'offline';
+  }
+
+  liveMoistBuf.push(d.moisture || 0);
+  liveTiltBuf.push(d.tilt || 0);
+  if (liveMoistBuf.length > 30) { liveMoistBuf.shift(); liveTiltBuf.shift(); }
+
+  chart.data.labels.push('');
+  chart.data.datasets[0].data.push(d.moisture);
+  chart.data.datasets[1].data.push(d.tilt);
+  chart.data.datasets[2].data.push(d.moisture);
+  if (chart.data.labels.length > 25) {
+    chart.data.labels.shift();
+    chart.data.datasets.forEach(ds => ds.data.shift());
+  }
+  chart.update();
+
+  const analysis = runPredictiveAnalysis(d);
+
+  // Fire alerts
+  AlertEngine.process(d, analysis);
+
+  // History
+  if (IS_LOCAL) {
+    fetchLocalHistory(currentRange);
+  } else if (d.hist) {
+    cachedHistory = d.hist;
+    renderOverview(d.hist);
+    if (d.hist[currentRange]) renderRange(currentRange, d.hist[currentRange]);
+  }
+
+  // Health
+  if (d.rssi != null) {
+    document.getElementById('hRssi').textContent = d.rssi + ' dBm';
+    updateRssiBars(d.rssi);
+  }
+  if (d.freeHeap != null) {
+    document.getElementById('hHeap').textContent = d.freeHeap + ' B';
+    document.getElementById('hHeapSub').textContent =
+      d.freeHeap > 150000 ? 'plenty 🟢' : d.freeHeap > 80000 ? 'okay 🟡' : 'low 🔴';
+  }
+  if (d.uptime != null) {
+    document.getElementById('hUptime').textContent = fmtDur(d.uptime);
+    document.getElementById('hUptimeSub').textContent = 'since boot';
+  }
+  if (d.raw != null) {
+    document.getElementById('hRaw').textContent = d.raw;
+    document.getElementById('hRawSub').textContent = `dry ${d.dryCal || '--'} / wet ${d.wetCal || '--'}`;
+  }
+  if (d.epoch) {
+    const ed = new Date(d.epoch * 1000);
+    document.getElementById('hEpoch').textContent = ed.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('hEpochSub').textContent = d.epoch > 1700000000 ? 'NTP synced ✅' : 'not synced';
+  }
+  if (batterySessionStart && Date.now() - batterySessionStart.t > 60000) {
+    const hrs = (Date.now() - batterySessionStart.t) / 3600000;
+    const drop = batterySessionStart.b - lastKnownBattery;
+    const drain = drop / hrs;
+    document.getElementById('hDrain').textContent = (drain >= 0 ? drain.toFixed(2) : '0.00') + '%/h';
+    document.getElementById('hDrainSub').textContent = drop > 0 ? `dropped ${drop.toFixed(1)}%` : 'steady';
+  }
 }
 
-// ---------- COMMANDS ----------
+// ============================================================
+// COMMANDS (save settings to ESP32)
+// ============================================================
 async function saveSettings() {
   const token = document.getElementById('ghToken').value.trim();
   if (!token) { alert("Please enter your GitHub Token to send commands."); return; }
-
   const btn = document.getElementById('applyBtn');
   btn.textContent = "Sending...";
   document.getElementById('cmdMsg').textContent = "";
-
   const cmdData = {
     sequence: Math.floor(Date.now() / 1000),
     mute: document.getElementById('muteToggle').checked,
@@ -1077,12 +1764,10 @@ async function saveSettings() {
     dryCal: parseInt(document.getElementById('dryCal').value) || 3200,
     wetCal: parseInt(document.getElementById('wetCal').value) || 1300
   };
-
   try {
     const getRes = await fetch(CMD_URL, { headers: { "Authorization": `Bearer ${token}` } });
     const fileData = await getRes.json();
     if (!fileData.sha) throw new Error("Could not find cmd.json");
-
     const putRes = await fetch(CMD_URL, {
       method: 'PUT',
       headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
@@ -1093,13 +1778,10 @@ async function saveSettings() {
         branch: "main"
       })
     });
-
     if (putRes.ok) {
-      document.getElementById('cmdMsg').textContent = "Command sent! ESP32 will apply in <30s.";
+      document.getElementById('cmdMsg').textContent = "Command sent! ESP32 applies in <30s.";
       document.getElementById('cmdMsg').style.color = "var(--green)";
-    } else {
-      throw new Error("Failed to update file");
-    }
+    } else throw new Error("Failed to update file");
   } catch (e) {
     document.getElementById('cmdMsg').textContent = "Error: " + e.message;
     document.getElementById('cmdMsg').style.color = "var(--red)";
@@ -1107,7 +1789,9 @@ async function saveSettings() {
   btn.textContent = "Apply Settings to ESP32";
 }
 
-// ---------- SILENT FX CANVAS (RAIN / BUBBLES / CONFETTI) ----------
+// ============================================================
+// FX CANVAS (rain / bubbles / confetti)
+// ============================================================
 const fxCanvas = document.getElementById('fxCanvas');
 const fxCtx = fxCanvas.getContext('2d');
 let fxMode = 'safe';
@@ -1126,10 +1810,7 @@ function setFxMode(risk, moisture, mRate, vibration) {
   if (risk >= 75) fxMode = 'danger';
   else if (risk >= 40) fxMode = 'warn';
   else fxMode = 'safe';
-
   if (vibration > 1.2) fxMode = 'shake';
-
-  // rain amount based on moisture + rate
   rainAmount = Math.max(0, Math.min(1, ((moisture || 0) / 100) * 0.7 + Math.max(0, mRate * 20)));
 }
 
@@ -1137,14 +1818,11 @@ function spawnConfetti() {
   const colors = ['#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6', '#ec4899'];
   for (let i = 0; i < 60; i++) {
     confetti.push({
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-      vx: (Math.random() - 0.5) * 14,
-      vy: (Math.random() - 0.5) * 14,
+      x: window.innerWidth / 2, y: window.innerHeight / 2,
+      vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14,
       life: 80 + Math.random() * 40,
       color: colors[Math.floor(Math.random() * colors.length)],
-      size: 4 + Math.random() * 5,
-      rot: Math.random() * Math.PI
+      size: 4 + Math.random() * 5, rot: Math.random() * Math.PI
     });
   }
 }
@@ -1153,10 +1831,8 @@ function initSafeParticles() {
   particles = [];
   for (let i = 0; i < 28; i++) {
     particles.push({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: 2 + Math.random() * 4,
-      vy: -0.25 - Math.random() * 0.4,
+      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+      r: 2 + Math.random() * 4, vy: -0.25 - Math.random() * 0.4,
       vx: (Math.random() - 0.5) * 0.4,
       phase: Math.random() * Math.PI * 2,
       emoji: Math.random() > 0.7 ? (Math.random() > 0.5 ? '🍃' : '✨') : null
@@ -1168,17 +1844,13 @@ initSafeParticles();
 let rainDrops = [];
 for (let i = 0; i < 160; i++) {
   rainDrops.push({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    len: 8 + Math.random() * 12,
-    spd: 6 + Math.random() * 8
+    x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+    len: 8 + Math.random() * 12, spd: 6 + Math.random() * 8
   });
 }
 
 function drawFx() {
   fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-
-  // Rain when wet / danger
   if (rainAmount > 0.08) {
     fxCtx.strokeStyle = fxMode === 'danger' ? 'rgba(239,68,68,0.35)' : 'rgba(14,165,233,0.3)';
     fxCtx.lineWidth = 1.4;
@@ -1189,23 +1861,15 @@ function drawFx() {
       fxCtx.moveTo(d.x, d.y);
       fxCtx.lineTo(d.x - 2, d.y + d.len);
       fxCtx.stroke();
-      d.y += d.spd;
-      d.x -= 0.6;
-      if (d.y > fxCanvas.height) {
-        d.y = -15;
-        d.x = Math.random() * fxCanvas.width;
-      }
+      d.y += d.spd; d.x -= 0.6;
+      if (d.y > fxCanvas.height) { d.y = -15; d.x = Math.random() * fxCanvas.width; }
     }
   }
-
-  // Safe floating bubbles/leaves
   if (fxMode === 'safe') {
     for (const p of particles) {
-      p.phase += 0.02;
-      p.y += p.vy;
+      p.phase += 0.02; p.y += p.vy;
       p.x += p.vx + Math.sin(p.phase) * 0.4;
       if (p.y < -20) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; }
-
       if (p.emoji) {
         fxCtx.font = (p.r * 4) + 'px serif';
         fxCtx.globalAlpha = 0.35;
@@ -1219,28 +1883,31 @@ function drawFx() {
       }
     }
   }
-
-  // Confetti bursts
   for (let i = confetti.length - 1; i >= 0; i--) {
     const c = confetti[i];
-    c.x += c.vx;
-    c.y += c.vy;
-    c.vy += 0.35;
-    c.vx *= 0.99;
-    c.life--;
-    c.rot += 0.15;
-
+    c.x += c.vx; c.y += c.vy; c.vy += 0.35; c.vx *= 0.99;
+    c.life--; c.rot += 0.15;
     fxCtx.save();
-    fxCtx.translate(c.x, c.y);
-    fxCtx.rotate(c.rot);
+    fxCtx.translate(c.x, c.y); fxCtx.rotate(c.rot);
     fxCtx.fillStyle = c.color;
     fxCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 1.4);
     fxCtx.restore();
-
     if (c.life <= 0 || c.y > fxCanvas.height + 30) confetti.splice(i, 1);
   }
-
   requestAnimationFrame(drawFx);
+}
+
+// ============================================================
+// MULTI-TAB SYNC
+// ============================================================
+if (typeof BroadcastChannel !== 'undefined') {
+  const bc = new BroadcastChannel('slopenode');
+  bc.onmessage = (e) => {
+    if (e.data && e.data.type === 'data' && e.data.d) {
+      // Another tab received fresh data — apply it locally without refetching
+      if (!isOffline) processData(e.data.d);
+    }
+  };
 }
 
 // Overview mini-card click
@@ -1251,10 +1918,30 @@ document.querySelectorAll('.range-mini').forEach(el => {
   });
 });
 
-// ---------- BOOT ----------
+// Unlock audio on first user gesture
+document.addEventListener('click', function unlockAudio() {
+  try {
+    if (!AlertEngine.audioCtx) AlertEngine.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (AlertEngine.audioCtx.state === 'suspended') AlertEngine.audioCtx.resume();
+  } catch (e) {}
+  document.removeEventListener('click', unlockAudio);
+}, { once: true });
+
+// ============================================================
+// BOOT
+// ============================================================
 initCharts();
 drawFx();
-fetchData();
+AlertEngine.init();
+setLiveStatus('syncing');
+Poller.start();
+
+// Keyboard shortcut: R to force refresh
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'r' && !e.target.matches('input,textarea')) {
+    Poller.forceNow();
+  }
+});
 </script>
 </body>
 </html>
