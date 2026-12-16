@@ -19,7 +19,6 @@
   }
   #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
 
-  /* ============ STICKY TOP BAR ============ */
   .sticky-bar {
     position:sticky; top:0; z-index:100;
     margin:0 -20px 20px; padding:10px 20px 0;
@@ -42,7 +41,6 @@
     animation:sheen 4s linear infinite; pointer-events:none;
   }
   @keyframes sheen { 0% { transform:translateX(-100%); } 100% { transform:translateX(100%); } }
-
   .brand { display:flex; align-items:center; gap:12px; }
   .mascot { display:inline-block; font-size:30px; animation:bob 2.4s ease-in-out infinite; transition:transform .4s; }
   @keyframes bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-5px) rotate(4deg); } }
@@ -89,7 +87,6 @@
   #statusPill.warn { background:#fef3c7; color:#92400e; }
   #statusPill.danger { background:#fee2e2; color:#991b1b; animation:pulsePill .7s infinite; }
 
-  /* ============ TAB NAV ============ */
   .tabnav {
     max-width:1250px; margin:10px auto 0;
     display:flex; gap:4px; overflow-x:auto; scrollbar-width:none;
@@ -115,7 +112,6 @@
     animation:pulsePill 1s infinite;
   }
 
-  /* ============ TAB PANELS ============ */
   .wrap { max-width:1250px; margin:20px auto 0; position:relative; z-index:1; transition:transform .08s; }
   .wrap.shake { animation:quake .25s infinite; }
   @keyframes quake {
@@ -132,7 +128,6 @@
     to { opacity:1; transform:translateY(0); }
   }
 
-  /* ============ CARD GRID ============ */
   .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
   .card {
     background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:18px;
@@ -145,7 +140,6 @@
   .c7 { grid-column:span 7; } .c8 { grid-column:span 8; } .c12 { grid-column:span 12; }
   @media(max-width:1020px){ .c3, .c4, .c5, .c6, .c7, .c8 { grid-column:span 12; } }
 
-  /* ============ CARD HEADER ============ */
   .card-hdr {
     display:flex; justify-content:space-between; align-items:center;
     margin:0 0 12px; padding-bottom:10px;
@@ -155,7 +149,6 @@
   .card-hdr .icon { font-size:1.15rem; }
   .card-hdr .meta { font-size:.74rem; color:var(--muted); font-weight:600; }
 
-  /* ============ COMMON UI ============ */
   .kv { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #e2e8f0; font-size:.85rem; color:var(--muted); }
   .kv b { color:var(--text); }
   .kv:last-child { border-bottom:0; }
@@ -189,6 +182,7 @@
     transition:border-color .2s, box-shadow .2s; font-family:inherit;
   }
   input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  input[type=range] { width:100%; accent-color:#10b981; cursor:pointer; }
   button {
     background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:0; border-radius:9px;
     padding:9px 16px; font-weight:700; cursor:pointer; width:100%; margin-top:8px;
@@ -205,7 +199,6 @@
   .toggle { display:flex; align-items:center; gap:10px; margin:9px 0; font-weight:600; font-size:.86rem; cursor:pointer; }
   input[type=checkbox] { width:18px; height:18px; accent-color:#10b981; cursor:pointer; }
 
-  /* ============ RISK CARD ============ */
   .risk-hero { background:linear-gradient(135deg,#fffbeb,#fef3c7); border-color:#fde68a; }
   .risk-hero:hover { border-color:#fcd34d; }
   .risk-num { font-size:2.6rem; font-weight:900; color:var(--text); line-height:1; }
@@ -234,7 +227,6 @@
     transition:.3s; font-weight:600;
   }
 
-  /* ============ RANGE UI ============ */
   .range-btns { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
   .rb {
     padding:7px 14px; border-radius:9px; border:1.5px solid var(--border);
@@ -265,7 +257,6 @@
   .insight-list li.warn { background:#fffbeb; border-left-color:var(--yellow); }
   .insight-list li.danger { background:#fef2f2; border-left-color:var(--red); }
 
-  /* ============ ALERT PANEL ============ */
   .alert-thresholds { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
   @media(max-width:520px){ .alert-thresholds { grid-template-columns:1fr; } }
   .alert-thresholds label { font-size:.7rem; color:var(--muted); font-weight:800; display:block; margin-bottom:3px; text-transform:uppercase; letter-spacing:.3px; }
@@ -302,24 +293,20 @@
   #notifStatus.granted { background:#dcfce7; color:#065f46; }
   #notifStatus.denied { background:#fee2e2; color:#991b1b; }
 
-  /* ============ HEALTH BARS ============ */
   .health-bars { display:flex; gap:3px; align-items:flex-end; height:16px; }
   .health-bars i { width:5px; background:#cbd5e1; border-radius:2px; transition:.3s; }
   .health-bars i.on { background:var(--green); }
 
-  /* ============ DEVICE INFO ============ */
   .device-meta { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:.8rem; }
   .device-meta dt { color:var(--muted); font-weight:700; }
   .device-meta dd { margin:0; text-align:right; font-weight:600; }
 
-  /* ============ OVERLAYS ============ */
   #offlineOverlay {
     position:fixed; inset:0; background:rgba(255,255,255,.9); backdrop-filter:blur(5px);
     z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center;
   }
   #offlineOverlay h2 { font-size:2rem; color:var(--red); margin-bottom:10px; animation:pulsePill 1s infinite; }
 
-  /* ============ TOAST ============ */
   #toastContainer {
     position:fixed; bottom:20px; right:20px; z-index:10000;
     display:flex; flex-direction:column; gap:8px; pointer-events:none; max-width:340px;
@@ -346,7 +333,6 @@
   canvas { max-width:100%; }
   .note { font-size:.72rem; color:var(--muted); margin-top:6px; line-height:1.4; }
 
-  /* ============ MODALS (WARNING + DANGER) ============ */
   .modal-overlay {
     position:fixed; inset:0; z-index:10001;
     display:none; align-items:center; justify-content:center; padding:20px;
@@ -371,8 +357,6 @@
     background:linear-gradient(180deg,#fff 0%,#fffbeb 100%);
   }
   .warning-card .modal-title { color:#b45309; font-size:1.35rem; }
-  .warning-card .modal-icon { font-size:52px; }
-
   .danger-card {
     border:3px solid var(--red);
     background:linear-gradient(180deg,#fff 0%,#fef2f2 100%);
@@ -383,11 +367,7 @@
     50% { box-shadow:0 20px 60px -10px rgba(239,68,68,.5), 0 0 0 22px rgba(239,68,68,0); }
   }
   .danger-card .modal-title { color:#dc2626; font-size:1.6rem; }
-
-  .modal-icon {
-    font-size:64px; text-align:center; margin-bottom:4px;
-    animation:wiggle .8s infinite;
-  }
+  .modal-icon { font-size:64px; text-align:center; margin-bottom:4px; animation:wiggle .8s infinite; }
   .modal-title {
     text-align:center; font-weight:900; letter-spacing:.8px;
     margin-bottom:6px; text-transform:uppercase;
@@ -406,7 +386,6 @@
   }
   .metric span { display:block; font-size:.62rem; color:var(--muted); text-transform:uppercase; font-weight:800; letter-spacing:.3px; }
   .metric b { font-size:.95rem; color:var(--text); display:block; margin-top:2px; }
-
   .modal-timer {
     background:#fee2e2; border-radius:12px; padding:14px 12px;
     text-align:center; margin-bottom:14px; border:2px solid #fecaca;
@@ -453,6 +432,19 @@
     text-align:center; font-size:.7rem; color:var(--muted);
     margin-top:10px; font-weight:600;
   }
+
+  /* MP3 STATUS LIST */
+  .mp3-list { display:flex; flex-direction:column; gap:5px; }
+  .mp3-item {
+    display:flex; align-items:center; gap:8px;
+    padding:7px 10px; border-radius:8px; font-size:.8rem;
+    border:1px solid var(--border); background:#f8fffb;
+    cursor:pointer; transition:.15s; font-weight:600;
+  }
+  .mp3-item.has { background:#dcfce7; border-color:var(--green); color:#065f46; }
+  .mp3-item.missing { background:#f1f5f9; border-color:#cbd5e1; color:#64748b; cursor:default; }
+  .mp3-item.has:hover { transform:translateX(3px); box-shadow:0 2px 8px rgba(16,185,129,.2); }
+  .mp3-item code { background:rgba(0,0,0,.06); padding:1px 5px; border-radius:4px; font-size:.72rem; }
 </style>
 </head>
 <body>
@@ -466,7 +458,6 @@
   <button onclick="Poller.forceNow()" style="width:auto; padding:12px 24px;">🔄 Retry Now</button>
 </div>
 
-<!-- ============ WARNING MODAL ============ -->
 <div id="warningModal" class="modal-overlay">
   <div class="modal-bg" onclick="AlertEngine.warningAction()"></div>
   <div class="modal-card warning-card">
@@ -480,7 +471,6 @@
   </div>
 </div>
 
-<!-- ============ DANGER MODAL ============ -->
 <div id="dangerModal" class="modal-overlay">
   <div class="modal-bg"></div>
   <div class="modal-card danger-card">
@@ -499,18 +489,13 @@
       <div class="timer-sub" id="dmTimerSub">Move to higher ground immediately</div>
     </div>
     <div class="modal-actions">
-      <button class="btn-evac" onclick="AlertEngine.dangerAction('evacuate')">
-        🏃 Evacuate Now
-      </button>
-      <button class="btn-safe" onclick="AlertEngine.dangerAction('safe')">
-        ✅ I Am Safe (Snooze 5 min)
-      </button>
+      <button class="btn-evac" onclick="AlertEngine.dangerAction('evacuate')">🏃 Evacuate Now</button>
+      <button class="btn-safe" onclick="AlertEngine.dangerAction('safe')">✅ I Am Safe (Snooze 5 min)</button>
     </div>
     <div class="modal-footer">🔊 Alarm repeats until you respond · Stay away from the slope</div>
   </div>
 </div>
 
-<!-- ============ STICKY BAR ============ -->
 <div class="sticky-bar">
   <div class="topbar">
     <div class="brand">
@@ -538,7 +523,6 @@
 
 <div class="wrap" id="mainWrap">
 
-  <!-- ============ TAB: MONITOR ============ -->
   <div class="tab-panel active" id="tab-monitor">
     <div class="grid" style="margin-bottom:16px;">
       <div class="card c12 risk-hero" id="riskCard">
@@ -642,7 +626,6 @@
     </div>
   </div>
 
-  <!-- ============ TAB: ANALYTICS ============ -->
   <div class="tab-panel" id="tab-analytics">
     <div class="grid" style="margin-bottom:16px;">
       <div class="card c12">
@@ -687,7 +670,6 @@
     </div>
   </div>
 
-  <!-- ============ TAB: ALERTS ============ -->
   <div class="tab-panel" id="tab-alerts">
     <div class="grid" style="margin-bottom:16px;">
       <div class="card c6">
@@ -710,16 +692,55 @@
         <div class="card-hdr">
           <h3><span class="icon">📢</span> Alert Channels</h3>
         </div>
-        <label class="toggle"><input type="checkbox" id="chSound" checked>🔊 Realistic Sounds (Web Audio)</label>
+        <label class="toggle"><input type="checkbox" id="chSound" checked>🔊 Sound (MP3 or synthesized)</label>
         <label class="toggle"><input type="checkbox" id="chNotify" checked>📲 Browser Notifications</label>
-        <label class="toggle"><input type="checkbox" id="chVoice">🗣️ Voice Alerts (Speech)</label>
+        <label class="toggle"><input type="checkbox" id="chVoice" checked>🗣️ Voice Alerts (Speech)</label>
         <label class="toggle"><input type="checkbox" id="chVibrate" checked>📳 Mobile Vibration</label>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;">
           <button class="ghost" id="reqNotifBtn" onclick="AlertEngine.requestNotification()" style="flex:0 1 auto; margin:0; padding:7px 12px; font-size:.8rem;">🔔 Request Notification Permission</button>
           <span id="notifStatus">Not requested</span>
         </div>
         <div class="note">
-          💡 Sound uses layered oscillators: doorbell for warning, NFPA-T3 for danger, air-raid siren for critical. Notifications require HTTPS (GitHub Pages ✅) or localhost.
+          💡 Voice is now ON by default for danger + notification. Sound tries your custom MP3 first, then falls back to synthesized patterns.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card c6">
+        <div class="card-hdr">
+          <h3><span class="icon">🎵</span> Custom MP3 Files</h3>
+          <button class="ghost" onclick="mp3Manager.reload()" style="width:auto; padding:5px 10px; font-size:.75rem; margin:0;">🔄 Reload</button>
+        </div>
+        <div id="mp3Status" class="mp3-list">
+          <div class="empty-msg">Checking repo for MP3s...</div>
+        </div>
+        <div class="note">
+          💡 Place MP3s in your GitHub repo (<code>Jibsreal/slopenode-data</code>):
+          <br>• <code>sounds/danger.mp3</code> or <code>danger.mp3</code> → danger alarm
+          <br>• <code>sounds/critical.mp3</code> → critical siren
+          <br>• <code>sounds/warning.mp3</code> → warning chime
+          <br>• <code>sounds/notify.mp3</code> → notification
+          <br>• <code>sounds/info.mp3</code> → info
+          <br>• <code>sounds/alert.mp3</code> → generic fallback for any level
+          <br>Click any ✅ item to preview. After uploading, hit Reload.
+        </div>
+      </div>
+
+      <div class="card c6">
+        <div class="card-hdr">
+          <h3><span class="icon">🎲</span> Rare-Alert Simulation</h3>
+        </div>
+        <label class="toggle"><input type="checkbox" id="simEnabled">🎲 Enable random danger simulation</label>
+        <label style="font-size:.8rem; color:var(--muted); font-weight:700; display:block; margin-top:8px;">Chance per poll:</label>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:6px;">
+          <input type="range" id="simChance" min="1" max="5" value="3">
+          <b id="simChanceVal" style="width:44px; text-align:center; color:var(--text); font-size:1rem;">3%</b>
+        </div>
+        <button class="warn-btn" onclick="AlertEngine.rollSim(true)">🎲 Roll Dice Now</button>
+        <div id="simResult" style="font-size:.8rem; margin-top:8px; font-weight:600; color:var(--muted); text-align:center; min-height:22px;">Not rolled yet</div>
+        <div class="note">
+          💡 Simulates the full danger experience (MP3 / voice / notification) at 1–5% chance per poll to verify everything works without real danger. Never shows the danger modal, never logs to history.
         </div>
       </div>
     </div>
@@ -761,7 +782,6 @@
     </div>
   </div>
 
-  <!-- ============ TAB: DEVICE ============ -->
   <div class="tab-panel" id="tab-device">
     <div class="grid" style="margin-bottom:16px;">
       <div class="card c12">
@@ -823,7 +843,7 @@
           <dt>Poll Interval</dt><dd id="aboutPoll">--</dd>
           <dt>Data Changes</dt><dd id="aboutChanges">0</dd>
         </div>
-        <div class="note">💡 Press <b>R</b> to force immediate refresh. Press <b>1-4</b> to switch tabs. Data auto-syncs every few seconds.</div>
+        <div class="note">💡 Press <b>R</b> to force immediate refresh. Press <b>1-4</b> to switch tabs.</div>
       </div>
     </div>
   </div>
@@ -831,9 +851,6 @@
 </div>
 
 <script>
-// ============================================================
-// MODE DETECTION
-// ============================================================
 const IS_LOCAL =
   location.hostname === 'localhost' ||
   location.hostname.startsWith('192.168.') ||
@@ -850,12 +867,119 @@ const DATA_SOURCES = IS_LOCAL
 
 const CMD_URL = 'https://api.github.com/repos/Jibsreal/slopenode-data/contents/cmd.json';
 
+// MP3s are ALWAYS fetched from the GitHub repo (both local & remote modes)
+const MP3_BASE = 'https://raw.githubusercontent.com/Jibsreal/slopenode-data/main/';
+
 document.getElementById('modeTag').textContent = IS_LOCAL ? 'Local ESP32 mode' : 'GitHub Pages mode';
 document.getElementById('aboutMode').textContent = IS_LOCAL ? 'Local ESP32 (LAN)' : 'GitHub Pages (remote)';
 document.getElementById('aboutSource').textContent = IS_LOCAL ? '/api/data' : 'raw.githubusercontent.com + data.json';
 
 // ============================================================
-// REALISTIC SOUND ENGINE v2
+// MP3 MANAGER — auto-detects custom MP3s in GitHub repo
+// ============================================================
+class Mp3Manager {
+  constructor(base) {
+    this.base = base;
+    this.cache = {}; // { type: urlString | false }
+    this.allChecked = false;
+    this.TYPES = ['danger', 'critical', 'warning', 'notify', 'info', 'alert'];
+  }
+
+  pathsFor(type) {
+    const list = [];
+    // Specific for this level
+    list.push(`sounds/${type}.mp3`);
+    list.push(`${type}.mp3`);
+    // Generic fallback for non-info/non-notify
+    if (!['info', 'notify'].includes(type)) {
+      list.push('sounds/alert.mp3');
+      list.push('alert.mp3');
+    }
+    return list;
+  }
+
+  async check(type) {
+    if (this.cache[type] !== undefined) return this.cache[type];
+    for (const p of this.pathsFor(type)) {
+      const url = this.base + p;
+      try {
+        const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+        if (r.ok) {
+          this.cache[type] = url;
+          return url;
+        }
+      } catch (e) { /* try next */ }
+    }
+    this.cache[type] = false;
+    return false;
+  }
+
+  async checkAll() {
+    await Promise.all(this.TYPES.map(t => this.check(t)));
+    this.allChecked = true;
+    this.renderStatus();
+  }
+
+  async reload() {
+    this.cache = {};
+    this.allChecked = false;
+    this.renderStatus();
+    await this.checkAll();
+  }
+
+  async play(type) {
+    let url = this.cache[type];
+    if (url === undefined) url = await this.check(type);
+    if (!url) return false;
+    try {
+      const audio = new Audio(url);
+      audio.volume = 0.7;
+      // Return promise but don't block callers
+      await audio.play();
+      return true;
+    } catch (e) {
+      console.warn(`MP3 ${type} play failed:`, e);
+      return false;
+    }
+  }
+
+  async testPlay(type) {
+    if (!this.cache[type]) return;
+    try {
+      const audio = new Audio(this.cache[type]);
+      audio.volume = 0.7;
+      await audio.play();
+      showToast(`🎵 Playing ${type}.mp3`, 'Previewing custom MP3', 'info', 2000);
+    } catch (e) {
+      showToast('❌ Play failed', 'Browser may require user gesture', 'warn', 3000);
+    }
+  }
+
+  has(type) { return !!this.cache[type]; }
+
+  renderStatus() {
+    const el = document.getElementById('mp3Status');
+    if (!el) return;
+    const items = this.TYPES.map(t => {
+      const has = this.has(t);
+      const label = t === 'warning' ? 'warning' : t;
+      const desc = { danger:'Danger alarm', critical:'Critical siren', warning:'Warning chime', notify:'Notification', info:'Info', alert:'Fallback (any level)' }[t] || t;
+      return `<div class="mp3-item ${has ? 'has' : 'missing'}" ${has ? `onclick="mp3Manager.testPlay('${t}')"` : ''}>
+        <span style="font-size:1.1rem;">${has ? '✅' : '❌'}</span>
+        <div style="flex:1; text-align:left;">
+          <b>${desc}</b>
+          <div style="font-size:.72rem; font-weight:400; opacity:.85;"><code>${t}.mp3</code>${has ? ' — click to preview' : ' — not found'}</div>
+        </div>
+      </div>`;
+    }).join('');
+    el.innerHTML = items;
+  }
+}
+
+const mp3Manager = new Mp3Manager(MP3_BASE);
+
+// ============================================================
+// REALISTIC SOUND ENGINE
 // ============================================================
 class SoundEngine {
   constructor() {
@@ -874,16 +998,11 @@ class SoundEngine {
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
   }
-
-  // Bell: multi-harmonic sine with exponential decay
   bell(freq, dur, vol, when) {
     const ctx = this.ensure(); if (!ctx) return;
     const t0 = ctx.currentTime + when;
     const harmonics = [
-      { r: 1, a: 1.0 },
-      { r: 2, a: 0.42 },
-      { r: 3, a: 0.18 },
-      { r: 4.2, a: 0.08 }
+      { r: 1, a: 1.0 }, { r: 2, a: 0.42 }, { r: 3, a: 0.18 }, { r: 4.2, a: 0.08 }
     ];
     harmonics.forEach(h => {
       const osc = ctx.createOscillator();
@@ -897,8 +1016,6 @@ class SoundEngine {
       osc.start(t0); osc.stop(t0 + dur + 0.05);
     });
   }
-
-  // Alarm beep: harsh sawtooth + square through bandpass (alarm device character)
   alarmBeep(freq, dur, vol, when) {
     const ctx = this.ensure(); if (!ctx) return;
     const t0 = ctx.currentTime + when;
@@ -906,8 +1023,7 @@ class SoundEngine {
     const osc2 = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
-    osc1.type = 'sawtooth';
-    osc2.type = 'square';
+    osc1.type = 'sawtooth'; osc2.type = 'square';
     osc1.frequency.value = freq;
     osc2.frequency.value = freq * 1.007;
     filter.type = 'bandpass';
@@ -917,14 +1033,11 @@ class SoundEngine {
     g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
     g.gain.setValueAtTime(vol, t0 + dur - 0.008);
     g.gain.linearRampToValueAtTime(0, t0 + dur);
-    osc1.connect(filter);
-    osc2.connect(filter);
+    osc1.connect(filter); osc2.connect(filter);
     filter.connect(g).connect(this.master);
     osc1.start(t0); osc2.start(t0);
     osc1.stop(t0 + dur + 0.05); osc2.stop(t0 + dur + 0.05);
   }
-
-  // Siren sweep: rising/falling sawtooth with sub layer
   sirenSweep(startFreq, endFreq, dur, vol, when) {
     const ctx = this.ensure(); if (!ctx) return;
     const t0 = ctx.currentTime + when;
@@ -946,39 +1059,24 @@ class SoundEngine {
     g.gain.linearRampToValueAtTime(vol, t0 + 0.12);
     g.gain.setValueAtTime(vol, t0 + dur - 0.12);
     g.gain.linearRampToValueAtTime(0, t0 + dur);
-    osc.connect(filter);
-    sub.connect(filter);
+    osc.connect(filter); sub.connect(filter);
     filter.connect(g).connect(this.master);
     osc.start(t0); sub.start(t0);
     osc.stop(t0 + dur + 0.1); sub.stop(t0 + dur + 0.1);
   }
-
   info() { this.bell(880, 0.4, 0.25, 0); }
-
   notify() {
-    const notes = [1046.5, 1318.5, 1567.98]; // C6, E6, G6
-    notes.forEach((f, i) => this.bell(f, 0.35, 0.22, i * 0.06));
+    [1046.5, 1318.5, 1567.98].forEach((f, i) => this.bell(f, 0.35, 0.22, i * 0.06));
   }
-
-  // Doorbell "ding-dong" warning
-  warn() {
-    this.bell(659.25, 0.5, 0.35, 0);   // E5
-    this.bell(523.25, 0.7, 0.35, 0.4); // C5
-  }
-
-  // NFPA 72 T3 evacuation pattern — 3 beeps, pause, 3 beeps
+  warn() { this.bell(659.25, 0.5, 0.35, 0); this.bell(523.25, 0.7, 0.35, 0.4); }
   danger() {
-    const beepAt = [0, 0.5, 1.0, 3.0, 3.5, 4.0];
-    beepAt.forEach(w => this.alarmBeep(960, 0.42, 0.4, w));
+    [0, 0.5, 1.0, 3.0, 3.5, 4.0].forEach(w => this.alarmBeep(960, 0.42, 0.4, w));
   }
-
-  // Air-raid siren sweep (up, hold, down)
   critical() {
     this.sirenSweep(400, 1400, 1.8, 0.45, 0);
     this.sirenSweep(1400, 400, 1.8, 0.45, 2.0);
   }
 }
-
 const soundEngine = new SoundEngine();
 
 // ============================================================
@@ -1013,14 +1111,11 @@ function showToast(title, body, type = 'info', duration = 4000) {
   el.className = 'toast ' + type;
   el.innerHTML = `<div>${title}</div>${body ? `<small>${body}</small>` : ''}`;
   container.appendChild(el);
-  setTimeout(() => {
-    el.classList.add('out');
-    setTimeout(() => el.remove(), 350);
-  }, duration);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, duration);
 }
 
 // ============================================================
-// ALERT ENGINE v2 (with modals + timer)
+// ALERT ENGINE v3
 // ============================================================
 const AlertEngine = {
   DEFAULTS: {
@@ -1028,7 +1123,8 @@ const AlertEngine = {
     thTiltWarn: 8, thTiltDanger: 15,
     thVibWarn: 0.8, thVibDanger: 2.0,
     thBatLow: 20, thBatCrit: 10,
-    chSound: true, chNotify: true, chVoice: false, chVibrate: true
+    chSound: true, chNotify: true, chVoice: true, chVibrate: true,
+    simEnabled: false, simChance: 3
   },
   settings: {},
   history: [],
@@ -1039,19 +1135,11 @@ const AlertEngine = {
     lastVoiceAt: 0,
     lastNotifDangerAt: 0
   },
-
   dangerModalState: {
-    active: false,
-    startTime: 0,
-    evacWindowSec: 180,
-    timerInterval: null,
-    soundInterval: null,
-    etaSecs: Infinity
+    active: false, startTime: 0, evacWindowSec: 180,
+    timerInterval: null, soundInterval: null, etaSecs: Infinity
   },
-
-  warningModalState: {
-    active: false
-  },
+  warningModalState: { active: false },
 
   init() {
     try { this.settings = JSON.parse(localStorage.getItem('slopenode.settings') || '{}'); } catch { this.settings = {}; }
@@ -1066,11 +1154,20 @@ const AlertEngine = {
       el.addEventListener('change', () => this.saveSettings());
     });
 
+    // Sim chance slider
+    const sc = document.getElementById('simChance');
+    const scv = document.getElementById('simChanceVal');
+    if (sc && scv) {
+      const update = () => { scv.textContent = sc.value + '%'; if (this.settings.simChance !== parseFloat(sc.value)) this.saveSettings(); };
+      sc.addEventListener('input', update);
+      sc.value = this.settings.simChance || 3;
+      scv.textContent = sc.value + '%';
+    }
+
     this.updateNotifStatus();
     this.renderHistory();
     this.updateTabBadge();
 
-    // Prevent danger modal from closing on ESC
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.dangerModalState.active) {
         e.preventDefault();
@@ -1113,6 +1210,8 @@ const AlertEngine = {
       if (el.type === 'checkbox') el.checked = this.DEFAULTS[k];
       else el.value = this.DEFAULTS[k];
     });
+    const scv = document.getElementById('simChanceVal');
+    if (scv) scv.textContent = (this.DEFAULTS.simChance || 3) + '%';
     showToast('↩️ Defaults restored', 'All thresholds back to factory values', 'info');
   },
 
@@ -1152,6 +1251,7 @@ const AlertEngine = {
     } catch (e) { showToast('❌ Error', e.message, 'danger'); }
   },
 
+  // MAIN SOUND DISPATCH — tries MP3 first, falls back to synthesized
   playSound(level) {
     if (!this.settings.chSound) return;
     if (Date.now() < this.state.snoozeUntil) return;
@@ -1159,32 +1259,36 @@ const AlertEngine = {
     const minGap = (level === 'danger' || level === 'critical') ? 2000 : 0;
     if (minGap && now - this.state.lastSoundAt < minGap) return;
     this.state.lastSoundAt = now;
-    try {
-      if (level === 'info') soundEngine.info();
-      else if (level === 'warn') soundEngine.warn();
-      else if (level === 'danger') soundEngine.danger();
-      else if (level === 'critical') soundEngine.critical();
-    } catch (e) { console.warn('sound failed', e); }
+
+    // Try MP3 first (async, non-blocking)
+    const mp3Type = level === 'warn' ? 'warning' : level;
+    mp3Manager.play(mp3Type).then(played => {
+      if (played) return;
+      // Fall back to synthesized
+      try {
+        if (level === 'info') soundEngine.info();
+        else if (level === 'warn') soundEngine.warn();
+        else if (level === 'danger') soundEngine.danger();
+        else if (level === 'critical') soundEngine.critical();
+      } catch (e) { console.warn('sound failed', e); }
+    });
   },
 
   notify(title, body, level) {
     if (!this.settings.chNotify) return;
     if (Date.now() < this.state.snoozeUntil) return;
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-
-    // Throttle danger notifications
     if (level === 'danger' || level === 'critical') {
       if (Date.now() - this.state.lastNotifDangerAt < 30000) return;
       this.state.lastNotifDangerAt = Date.now();
     }
-
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
     try {
       const n = new Notification(
         `SlopeNode ${level === 'critical' ? '☠️' : level === 'danger' ? '🚨' : level === 'warn' ? '⚠️' : 'ℹ️'} ${title}`,
         {
           body, tag: 'slopenode-alert',
           requireInteraction: level === 'critical' || level === 'danger',
-          silent: true // we play our own sound
+          silent: true
         }
       );
       n.onclick = () => { window.focus(); n.close(); };
@@ -1195,7 +1299,7 @@ const AlertEngine = {
     if (!this.settings.chVoice) return;
     if (Date.now() < this.state.snoozeUntil) return;
     if (!('speechSynthesis' in window)) return;
-    if (Date.now() - this.state.lastVoiceAt < 4000) return;
+    if (Date.now() - this.state.lastVoiceAt < 3000) return;
     this.state.lastVoiceAt = Date.now();
     try {
       const u = new SpeechSynthesisUtterance(text);
@@ -1229,50 +1333,33 @@ const AlertEngine = {
     }
   },
 
-  // ===== MODAL: DANGER =====
   showDangerModal(alert, d, etaSecs) {
     const modal = document.getElementById('dangerModal');
     const state = this.dangerModalState;
-
-    // If already active, just update info
-    if (state.active) {
-      this.updateDangerModal(alert, d);
-      return;
-    }
-
+    if (state.active) { this.updateDangerModal(alert, d); return; }
     state.active = true;
     state.startTime = Date.now();
     state.etaSecs = (etaSecs !== undefined && etaSecs !== null) ? etaSecs : Infinity;
-
-    // Compute evac window: use ETA if finite and < 180, else 180
     let windowSec = 180;
     if (state.etaSecs !== Infinity && isFinite(state.etaSecs) && state.etaSecs > 0) {
       windowSec = Math.max(30, Math.min(180, Math.round(state.etaSecs)));
     }
     state.evacWindowSec = windowSec;
-
     this.updateDangerModal(alert, d);
     this.updateDangerTimer();
     modal.classList.add('show');
-
-    // Repeat danger sound every 5s (T3 full cycle is 4.5s)
     this.playSound('danger');
     state.soundInterval = setInterval(() => {
       if (Date.now() >= this.state.snoozeUntil) {
-        try { soundEngine.danger(); } catch (e) {}
+        this.playSound('danger');
       }
     }, 5000);
-
-    // Update timer every second
     state.timerInterval = setInterval(() => this.updateDangerTimer(), 1000);
-
-    // Fire OS notification
     this.notify('LANDSLIDE DANGER', 'Evacuate immediately. ' + (alert.msg || ''), 'danger');
   },
 
   updateDangerModal(alert, d) {
-    document.getElementById('dangerModalReason').textContent =
-      alert.msg || 'Critical slope instability detected';
+    document.getElementById('dangerModalReason').textContent = alert.msg || 'Critical slope instability detected';
     const dmRisk = document.getElementById('dmRisk');
     const dmMoist = document.getElementById('dmMoist');
     const dmTilt = document.getElementById('dmTilt');
@@ -1290,7 +1377,6 @@ const AlertEngine = {
     const timerEl = document.getElementById('dmTimer');
     const subEl = document.getElementById('dmTimerSub');
     if (!timerEl) return;
-
     if (remaining <= 0) {
       timerEl.textContent = "TIME'S UP";
       timerEl.classList.add('time-up');
@@ -1300,13 +1386,9 @@ const AlertEngine = {
       const s = Math.floor(remaining % 60);
       timerEl.textContent = `${m}:${s.toString().padStart(2, '0')}`;
       timerEl.classList.remove('time-up');
-      if (remaining < 30) {
-        subEl.textContent = "⚠️ Get to higher ground NOW";
-      } else if (remaining < 60) {
-        subEl.textContent = "Leave the area immediately";
-      } else {
-        subEl.textContent = "Move away from slope · Call emergency services";
-      }
+      if (remaining < 30) subEl.textContent = "⚠️ Get to higher ground NOW";
+      else if (remaining < 60) subEl.textContent = "Leave the area immediately";
+      else subEl.textContent = "Move away from slope · Call emergency services";
     }
   },
 
@@ -1314,14 +1396,8 @@ const AlertEngine = {
     const modal = document.getElementById('dangerModal');
     if (!modal.classList.contains('show') && !this.dangerModalState.active) return;
     modal.classList.remove('show');
-    if (this.dangerModalState.timerInterval) {
-      clearInterval(this.dangerModalState.timerInterval);
-      this.dangerModalState.timerInterval = null;
-    }
-    if (this.dangerModalState.soundInterval) {
-      clearInterval(this.dangerModalState.soundInterval);
-      this.dangerModalState.soundInterval = null;
-    }
+    if (this.dangerModalState.timerInterval) { clearInterval(this.dangerModalState.timerInterval); this.dangerModalState.timerInterval = null; }
+    if (this.dangerModalState.soundInterval) { clearInterval(this.dangerModalState.soundInterval); this.dangerModalState.soundInterval = null; }
     this.dangerModalState.active = false;
     if (!silent) showToast('✅ Risk dropped', 'Danger modal dismissed', 'info');
   },
@@ -1339,22 +1415,18 @@ const AlertEngine = {
     if (window.speechSynthesis) speechSynthesis.cancel();
   },
 
-  // ===== MODAL: WARNING =====
   showWarningModal(alert) {
     if (this.warningModalState.active) return;
     this.warningModalState.active = true;
-    document.getElementById('warnModalReason').textContent =
-      alert.msg || 'Ground conditions elevated';
+    document.getElementById('warnModalReason').textContent = alert.msg || 'Ground conditions elevated';
     document.getElementById('warningModal').classList.add('show');
     this.playSound('warn');
   },
-
   hideWarningModal() {
     if (!this.warningModalState.active) return;
     document.getElementById('warningModal').classList.remove('show');
     this.warningModalState.active = false;
   },
-
   warningAction() {
     this.hideWarningModal();
     this.state.snoozeUntil = Date.now() + 3 * 60 * 1000;
@@ -1362,7 +1434,34 @@ const AlertEngine = {
     showToast('✅ Acknowledged', 'Warning dismissed · 3 min snooze', 'info');
   },
 
-  // ===== EVALUATE & PROCESS =====
+  // ===== SIMULATION =====
+  rollSim(manual = false) {
+    const chance = parseFloat(this.settings.simChance) || 3;
+    const roll = Math.random() * 100;
+    const triggered = roll < chance;
+    const resEl = document.getElementById('simResult');
+    if (manual || triggered) {
+      const msg = triggered
+        ? `🎲 Rolled ${roll.toFixed(1)}% < ${chance}% → TRIGGERED`
+        : `🎲 Rolled ${roll.toFixed(1)}% ≥ ${chance}% → no trigger`;
+      if (resEl) {
+        resEl.textContent = msg;
+        resEl.style.color = triggered ? 'var(--red)' : 'var(--muted)';
+      }
+    }
+    if (triggered) this.fireSimulatedDanger();
+    else if (manual) showToast('🎲 No trigger', `Rolled ${roll.toFixed(1)}% (needed < ${chance}%)`, 'info', 2500);
+    return triggered;
+  },
+
+  fireSimulatedDanger() {
+    showToast('🎲 SIMULATION DANGER', 'Testing MP3 + voice + notification', 'warn', 5000);
+    this.playSound('danger');
+    this.speak('Simulated danger alert. This is only a test. Slope failure is not actually occurring.');
+    this.notify('SIMULATION: Danger', 'This is a test. No real danger.', 'danger');
+    this.vibrate([200, 100, 200, 100, 400]);
+  },
+
   evaluate(d, analysis) {
     const t = this.thresholdsFromUI();
     const alerts = [];
@@ -1393,7 +1492,6 @@ const AlertEngine = {
     alerts.forEach(a => {
       const firstTime = !this.state.activeKeys[a.key];
       activeNow[a.key] = true;
-
       if (a.level === 'danger') { hasDanger = true; if (!dangerAlert) dangerAlert = a; }
       else if (a.level === 'critical') { hasCritical = true; if (!criticalAlert) criticalAlert = a; hasDanger = true; if (!dangerAlert) dangerAlert = a; }
       else if (a.level === 'warn') { hasWarning = true; if (!warningAlert) warningAlert = a; }
@@ -1401,7 +1499,9 @@ const AlertEngine = {
       if (firstTime) {
         this.log(a, d);
         this.notify(a.title, a.msg, a.level);
-        this.speak(a.level === 'critical' ? `Critical alert. ${a.title}` : a.level === 'danger' ? `Danger. ${a.title}` : a.level === 'warn' ? `Warning. ${a.title}` : a.title);
+        // Voice with full title + message
+        const prefix = a.level === 'critical' ? 'Critical alert' : a.level === 'danger' ? 'Danger alert' : a.level === 'warn' ? 'Warning' : 'Alert';
+        this.speak(`${prefix}. ${a.title}. ${a.msg}`);
         if (a.level === 'danger' || a.level === 'critical') {
           this.vibrate([200, 100, 200, 100, 400]);
           showToast(`🚨 ${a.title}`, a.msg, 'danger', 8000);
@@ -1414,26 +1514,17 @@ const AlertEngine = {
       }
     });
 
-    // ===== MODAL ORCHESTRATION =====
     if (hasDanger) {
-      if (snoozed) {
-        // Snoozed: modal still shows if already active, but no sound restart
-        if (!this.dangerModalState.active && !this.state.activeKeys['__danger_shown__']) {
-          // Only show modal if not snoozed
-        }
-      } else {
+      if (!snoozed) {
         if (!this.dangerModalState.active) {
-          // Attach vibration to data for modal
           d._vibration = analysis?.vibration;
           this.showDangerModal(dangerAlert, d, analysis?.etaSecs);
         } else {
-          // Update modal metrics
           d._vibration = analysis?.vibration;
           this.updateDangerModal(dangerAlert, d);
         }
       }
     } else {
-      // No danger alerts — hide modal if open
       if (this.dangerModalState.active) this.hideDangerModal();
     }
 
@@ -1445,7 +1536,11 @@ const AlertEngine = {
       if (this.warningModalState.active) this.hideWarningModal();
     }
 
-    // Clean up keys
+    // Random simulation (independent of real alerts)
+    if (this.settings.simEnabled) {
+      this.rollSim(false);
+    }
+
     Object.keys(this.state.activeKeys).forEach(k => { if (!activeNow[k]) delete this.state.activeKeys[k]; });
     Object.keys(activeNow).forEach(k => { this.state.activeKeys[k] = true; });
 
@@ -1505,18 +1600,12 @@ const AlertEngine = {
   },
 
   test(level) {
-    // Unlock audio on user gesture
     try { soundEngine.ensure(); } catch (e) {}
-
-    // Reset modal state so we can re-trigger
     this.state.activeKeys = {};
     this.state.lastSoundAt = 0;
     this.state.lastNotifDangerAt = 0;
 
-    const sampleD = {
-      moisture: 90, tilt: 20, battery: 15, status: 'DANGER',
-      _vibration: 2.5
-    };
+    const sampleD = { moisture: 90, tilt: 20, battery: 15, status: 'DANGER', _vibration: 2.5 };
     const sampleEta = 120;
 
     if (level === 'warn') {
@@ -1524,18 +1613,18 @@ const AlertEngine = {
       this.log(a, sampleD);
       this.hideDangerModal(true);
       this.showWarningModal(a);
-      this.speak('Warning. Test Warning.');
+      this.speak('Warning. Test Warning. Moisture elevated. This is a test.');
+      this.notify(a.title, a.msg, 'warn');
       this.vibrate([150, 80, 150]);
       showToast('⚠️ Test Warning', a.title, 'warn', 4000);
     } else if (level === 'danger' || level === 'critical') {
       const a = { level, title: level === 'critical' ? 'Test Critical' : 'Test Danger', msg: level === 'critical' ? 'Critical alert simulation' : 'Slope angle failing (test)' };
       this.log(a, sampleD);
       this.hideWarningModal();
-      // Force fresh danger modal
       this.hideDangerModal(true);
       setTimeout(() => {
         this.showDangerModal(a, sampleD, sampleEta);
-        this.speak(level === 'critical' ? 'Critical alert. Test Critical.' : 'Danger. Test Danger.');
+        this.speak(level === 'critical' ? 'Critical alert. Test Critical. This is a test.' : 'Danger. Test Danger. Slope failure simulated.');
         this.vibrate([200, 100, 200, 100, 400]);
       }, 100);
       showToast(`🚨 Test ${level.toUpperCase()}`, a.title, 'danger', 4000);
@@ -1675,9 +1764,6 @@ function pulseNewData() {
   setTimeout(() => setLiveStatus('live'), 1500);
 }
 
-// ============================================================
-// FUN TICKER + MASCOT
-// ============================================================
 const FUN_LINES = {
   safe: ["Mountain is chilling 😎⛰️", "Soil says: hydrated & happy 💧", "MPU reports: zero drama 🧘", "All systems go. Carry on! 🛡️", "Slope is vibing, not sliding 🎶", "Boring is good in geotech 😌"],
   warn: ["Hmm... ground is acting sus 👀", "Soil is getting a bit too thirsty-wet 🥤", "Mountain is stretching its legs 🦵", "Micro-movements detected — keep an eye! 🔍", "Tilt is getting spicy 🌶️"],
@@ -1705,9 +1791,6 @@ function updateMascot(risk, tilt, vibration) {
   else mood.textContent = '😌';
 }
 
-// ============================================================
-// PREDICTIVE ANALYSIS
-// ============================================================
 function runPredictiveAnalysis(d) {
   const now = Date.now();
   let risk = 0, reasons = [];
@@ -1842,13 +1925,9 @@ function runPredictiveAnalysis(d) {
   if (chart.data.labels.length > 0) dsProj.data[chart.data.labels.length - 1] = projM;
 
   setFxMode(risk, d.moisture, mRate, vibration);
-
   return { risk, fs, vWater, vTilt, vVib, vRate, mRate, tRate, vibration, etaSecs, etaReason };
 }
 
-// ============================================================
-// TITLE BAR FLASH
-// ============================================================
 let titleFlashTimer = null;
 const ORIGINAL_TITLE = document.title;
 function flashTitle(on) {
@@ -1865,9 +1944,6 @@ function flashTitle(on) {
   }
 }
 
-// ============================================================
-// RANGE
-// ============================================================
 function normPoints(pts) {
   return (pts || []).map(p => {
     if (Array.isArray(p)) return { t: p[0], m: p[1], ti: p[2] };
@@ -1963,9 +2039,6 @@ async function fetchLocalHistory(range) {
   }
 }
 
-// ============================================================
-// POLLER
-// ============================================================
 const Poller = {
   MIN_LOCAL: 1000, MIN_REMOTE: 3500, MAX_REMOTE: 12000,
   current: 3000, noChangeCount: 0, timer: null, consecutiveErrors: 0,
@@ -2045,9 +2118,6 @@ setInterval(() => {
   AlertEngine.updateSnoozeBanner();
 }, 5000);
 
-// ============================================================
-// MAIN DATA PROCESSING
-// ============================================================
 function processData(d) {
   lastFetchTime = Date.now();
   if (isOffline) {
@@ -2142,9 +2212,6 @@ function processData(d) {
   }
 }
 
-// ============================================================
-// COMMANDS
-// ============================================================
 async function saveSettings() {
   const token = document.getElementById('ghToken').value.trim();
   if (!token) { alert("Please enter your GitHub Token to send commands."); return; }
@@ -2182,9 +2249,6 @@ async function saveSettings() {
   btn.textContent = "📤 Apply Settings to ESP32";
 }
 
-// ============================================================
-// FX CANVAS
-// ============================================================
 const fxCanvas = document.getElementById('fxCanvas');
 const fxCtx = fxCanvas.getContext('2d');
 let fxMode = 'safe';
@@ -2282,9 +2346,6 @@ function drawFx() {
   requestAnimationFrame(drawFx);
 }
 
-// ============================================================
-// MULTI-TAB SYNC + MISC
-// ============================================================
 if (typeof BroadcastChannel !== 'undefined') {
   const bc = new BroadcastChannel('slopenode');
   bc.onmessage = (e) => {
@@ -2314,12 +2375,10 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === '4') switchTab('device');
 });
 
-// ============================================================
-// BOOT
-// ============================================================
 initCharts();
 drawFx();
 AlertEngine.init();
+mp3Manager.checkAll();
 switchTab(activeTab);
 setLiveStatus('syncing');
 Poller.start();
