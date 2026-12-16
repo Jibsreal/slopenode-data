@@ -87,7 +87,6 @@
   #statusPill.warn { background:#fef3c7; color:#92400e; }
   #statusPill.danger { background:#fee2e2; color:#991b1b; animation:pulsePill .7s infinite; }
 
-  /* SNOOZE PILL */
   .snooze-pill {
     display:none; align-items:center; gap:6px;
     padding:5px 10px 5px 12px; border-radius:99px;
@@ -730,8 +729,11 @@
           <div><label>Tilt DANGER (°)</label><input type="number" id="thTiltDanger" value="15" min="0" max="90" step="0.5"></div>
           <div><label>Vibration WARN (m/s²)</label><input type="number" id="thVibWarn" value="0.8" min="0" max="10" step="0.1"></div>
           <div><label>Vibration DANGER (m/s²)</label><input type="number" id="thVibDanger" value="2.0" min="0" max="10" step="0.1"></div>
-          <div><label>Battery LOW (%)</label><input type="number" id="thBatLow" value="20" min="0" max="100"></div>
-          <div><label>Battery CRITICAL (%)</label><input type="number" id="thBatCrit" value="10" min="0" max="100"></div>
+          <div><label>Battery Notify 1 (%)</label><input type="number" id="thBatLow" value="20" min="0" max="100"></div>
+          <div><label>Battery Notify 2 (%)</label><input type="number" id="thBatCrit" value="10" min="0" max="100"></div>
+        </div>
+        <div class="note">
+          🔋 Battery never triggers a warning/danger modal or siren. It only sends notifications at the thresholds above, then at 5%, 2%, 1%, and 0% until the device shuts down.
         </div>
       </div>
 
@@ -744,7 +746,6 @@
         <label class="toggle"><input type="checkbox" id="chVoice" checked>🗣️ Voice Alerts (Speech)</label>
         <label class="toggle"><input type="checkbox" id="chVibrate" checked>📳 Mobile Vibration</label>
 
-        <!-- NEW: Custom Voice Chance -->
         <div class="voice-chance-box">
           <label>
             🎙️ Custom voice (MP3) chance
@@ -1146,7 +1147,7 @@ function showToast(title, body, type = 'info', duration = 4000) {
 }
 
 // ============================================================
-// ALERT ENGINE v4 (snooze persistence + voice chance)
+// ALERT ENGINE v5 (battery notify-only till 0%)
 // ============================================================
 const AlertEngine = {
   DEFAULTS: {
@@ -1167,6 +1168,7 @@ const AlertEngine = {
     lastVoiceAt: 0,
     lastNotifDangerAt: 0
   },
+  _batNotifiedBucket: null,
   dangerModalState: {
     active: false, startTime: 0, evacWindowSec: 180,
     timerInterval: null, soundInterval: null, etaSecs: Infinity
@@ -1178,7 +1180,6 @@ const AlertEngine = {
     try { this.settings = JSON.parse(localStorage.getItem('slopenode.settings') || '{}'); } catch { this.settings = {}; }
     try { this.history = JSON.parse(localStorage.getItem('slopenode.alerts') || '[]'); } catch { this.history = []; }
 
-    // Restore persisted snooze
     try {
       const saved = JSON.parse(localStorage.getItem('slopenode.snooze') || 'null');
       if (saved && saved.until && saved.until > Date.now()) {
@@ -1188,7 +1189,6 @@ const AlertEngine = {
       }
     } catch (e) {}
 
-    // Bind DEFAULTS checkboxes/number inputs
     Object.keys(this.DEFAULTS).forEach(k => {
       const v = this.settings[k] !== undefined ? this.settings[k] : this.DEFAULTS[k];
       const el = document.getElementById(k);
@@ -1198,7 +1198,6 @@ const AlertEngine = {
       el.addEventListener('change', () => this.saveSettings());
     });
 
-    // Sim chance slider
     const sc = document.getElementById('simChance');
     const scv = document.getElementById('simChanceVal');
     if (sc && scv) {
@@ -1211,7 +1210,6 @@ const AlertEngine = {
       });
     }
 
-    // Voice chance slider
     const vc = document.getElementById('voiceChance');
     const vcv = document.getElementById('voiceChanceVal');
     if (vc && vcv) {
@@ -1317,12 +1315,10 @@ const AlertEngine = {
     } catch (e) { showToast('❌ Error', e.message, 'danger'); }
   },
 
-  // ===== SNOOZE MANAGEMENT (v2) =====
+  // ===== SNOOZE =====
   setSnooze(ms, reason) {
     this.state.snoozeUntil = Date.now() + ms;
-    try {
-      localStorage.setItem('slopenode.snooze', JSON.stringify({ until: this.state.snoozeUntil, reason }));
-    } catch (e) {}
+    try { localStorage.setItem('slopenode.snooze', JSON.stringify({ until: this.state.snoozeUntil, reason })); } catch (e) {}
     this.updateSnoozeBanner();
     this.updateTopBarSnooze();
     this.startSnoozeWatcher();
@@ -1331,7 +1327,7 @@ const AlertEngine = {
   clearSnooze() {
     this.state.snoozeUntil = 0;
     try { localStorage.removeItem('slopenode.snooze'); } catch (e) {}
-    this.state.activeKeys = {}; // re-fire alerts
+    this.state.activeKeys = {};
     this.updateSnoozeBanner();
     this.updateTopBarSnooze();
     showToast('🔔 Snooze cancelled', 'Alerts active again', 'info', 2500);
@@ -1358,10 +1354,9 @@ const AlertEngine = {
     this._snoozeTimer = setInterval(() => {
       if (this.state.snoozeUntil > 0) {
         if (Date.now() >= this.state.snoozeUntil) {
-          // Expired
           this.state.snoozeUntil = 0;
           try { localStorage.removeItem('slopenode.snooze'); } catch (e) {}
-          this.state.activeKeys = {}; // re-fire everything
+          this.state.activeKeys = {};
           this.updateSnoozeBanner();
           this.updateTopBarSnooze();
           showToast('🔔 Snooze expired', 'Alerts are active again', 'info', 3000);
@@ -1385,7 +1380,7 @@ const AlertEngine = {
     }
   },
 
-  // ===== SOUND DISPATCH (chance gating for custom MP3) =====
+  // ===== SOUND DISPATCH =====
   playSound(level) {
     if (!this.settings.chSound) return;
     if (Date.now() < this.state.snoozeUntil) return;
@@ -1414,7 +1409,6 @@ const AlertEngine = {
         if (played) {
           showToast('🎙️ Custom voice', `Your ${mp3Type}.mp3 played (roll ${roll.toFixed(1)}% < ${chance}%)`, 'info', 2000);
         } else {
-          // MP3 not present → fall back to synth
           playSynth();
         }
       });
@@ -1465,6 +1459,62 @@ const AlertEngine = {
     this.hideDangerModal(true);
     showToast(`🔇 Snoozed ${minutes} min`, 'Alerts muted — visual warnings still show', 'info');
     if (window.speechSynthesis) speechSynthesis.cancel();
+  },
+
+  // ===== BATTERY (NOTIFY ONLY TILL 0%) =====
+  checkBattery(d) {
+    if (d.battery == null || isNaN(d.battery)) return;
+    const b = Number(d.battery);
+    const t = this.thresholdsFromUI();
+    const low = Math.max(0, t.thBatLow || 20);
+    const crit = Math.max(0, t.thBatCrit || 10);
+
+    let bucket = null;
+    let msg = '';
+    let isFinal = false;
+
+    if (b <= 0) {
+      bucket = 0; isFinal = true;
+      msg = 'Battery at 0% — device shutting down';
+    } else if (b <= 1) {
+      bucket = 1;
+      msg = `Battery at ${b.toFixed(1)}% — almost empty`;
+    } else if (b <= 2) {
+      bucket = 2;
+      msg = `Battery at ${b.toFixed(1)}% — still running until 0%`;
+    } else if (b <= 5) {
+      bucket = 5;
+      msg = `Battery at ${b.toFixed(1)}% — very low`;
+    } else if (b <= crit) {
+      bucket = Math.min(crit, 10);
+      msg = `Battery at ${b.toFixed(1)}% — low (notify only)`;
+    } else if (b <= low) {
+      bucket = Math.min(low, 20);
+      msg = `Battery at ${b.toFixed(1)}% — getting low`;
+    }
+
+    if (bucket === null) {
+      // Above low threshold (or charging) → reset
+      this._batNotifiedBucket = null;
+      return;
+    }
+
+    // Only notify when crossing into a lower bucket
+    if (this._batNotifiedBucket !== null && bucket >= this._batNotifiedBucket) return;
+    this._batNotifiedBucket = bucket;
+
+    const snoozed = Date.now() < this.state.snoozeUntil;
+    const title = isFinal ? '🔋 Battery Empty' : (bucket <= 2 ? '🔋 Battery Nearly Empty' : '🔋 Battery Low');
+
+    // Pure notification + toast + soft info bell (never danger/warn modal)
+    if (!snoozed) {
+      this.notify(title, msg + ' · Running until 0%', 'info');
+      if (this.settings.chSound) {
+        try { soundEngine.info(); } catch (e) {}
+      }
+      this.speak(msg);
+    }
+    showToast(title, msg + ' · No danger modal triggered', 'info', 6000);
   },
 
   // ===== MODALS =====
@@ -1597,6 +1647,7 @@ const AlertEngine = {
     this.vibrate([200, 100, 200, 100, 400]);
   },
 
+  // ===== EVALUATE (BATTERY REMOVED FROM WARN/DANGER/CRITICAL) =====
   evaluate(d, analysis) {
     const t = this.thresholdsFromUI();
     const alerts = [];
@@ -1607,8 +1658,7 @@ const AlertEngine = {
     const vib = analysis?.vibration || 0;
     if (vib >= t.thVibDanger) alerts.push({ key: 'vib-danger', level: 'danger', title: 'Ground Shaking', msg: `Vibration ${vib.toFixed(2)} m/s² ≥ ${t.thVibDanger}` });
     else if (vib >= t.thVibWarn) alerts.push({ key: 'vib-warn', level: 'warn', title: 'Micro-Tremors', msg: `Vibration ${vib.toFixed(2)} m/s² ≥ ${t.thVibWarn}` });
-    if ((d.battery || 100) <= t.thBatCrit) alerts.push({ key: 'bat-critical', level: 'critical', title: 'Battery Critical', msg: `${d.battery.toFixed(1)}% ≤ ${t.thBatCrit}%` });
-    else if ((d.battery || 100) <= t.thBatLow) alerts.push({ key: 'bat-low', level: 'warn', title: 'Battery Low', msg: `${d.battery.toFixed(1)}% ≤ ${t.thBatLow}%` });
+    // NOTE: Battery is intentionally NOT here. It uses checkBattery() notification-only flow.
     if (d.status === 'DANGER') alerts.push({ key: 'status-danger', level: 'danger', title: 'Device DANGER', msg: 'ESP32 reports DANGER status' });
     else if (d.status === 'FAULT') alerts.push({ key: 'status-fault', level: 'critical', title: 'Sensor Fault', msg: 'ESP32 soil sensor fault' });
     return alerts;
@@ -1631,7 +1681,6 @@ const AlertEngine = {
 
       if (firstTime) {
         this.log(a, d);
-        // During snooze, only visual toast — no sound/notify/speak
         if (!snoozed) {
           this.notify(a.title, a.msg, a.level);
           const prefix = a.level === 'critical' ? 'Critical alert' : a.level === 'danger' ? 'Danger alert' : a.level === 'warn' ? 'Warning' : 'Alert';
@@ -1670,6 +1719,9 @@ const AlertEngine = {
     } else if (!hasWarning) {
       if (this.warningModalState.active) this.hideWarningModal();
     }
+
+    // Battery notification-only until 0%
+    this.checkBattery(d);
 
     if (this.settings.simEnabled) {
       this.rollSim(false);
@@ -2203,7 +2255,7 @@ const Poller = {
   },
   onSuccess(d) {
     this.consecutiveErrors = 0;
-    const fp = `${d.epoch || 0}|${d.uptime || 0}|${d.moisture || 0}|${d.tilt || 0}|${d.status || ''}`;
+    const fp = `${d.epoch || 0}|${d.uptime || 0}|${d.moisture || 0}|${d.tilt || 0}|${d.status || ''}|${d.battery || 0}`;
     const isNew = fp !== lastFingerprint;
     if (isNew) {
       lastFingerprint = fp;
