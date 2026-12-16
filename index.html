@@ -87,6 +87,31 @@
   #statusPill.warn { background:#fef3c7; color:#92400e; }
   #statusPill.danger { background:#fee2e2; color:#991b1b; animation:pulsePill .7s infinite; }
 
+  /* SNOOZE PILL */
+  .snooze-pill {
+    display:none; align-items:center; gap:6px;
+    padding:5px 10px 5px 12px; border-radius:99px;
+    background:#fef9c3; color:#713f12;
+    border:1.5px solid #fde047;
+    font-weight:800; font-size:.75rem;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 2px 6px rgba(253,224,71,.4);
+  }
+  .snooze-pill.show { display:flex; }
+  .snooze-pill span { min-width:38px; text-align:center; }
+  .snooze-pill button {
+    background:#713f12; color:#fff; border:0;
+    width:18px; height:18px; padding:0;
+    border-radius:50%; cursor:pointer;
+    font-size:.7rem; line-height:1; font-weight:900;
+    display:flex; align-items:center; justify-content:center;
+    margin:0; box-shadow:none;
+  }
+  .snooze-pill button:hover {
+    background:#422006; transform:scale(1.15);
+    box-shadow:0 0 0 3px rgba(113,63,18,.2);
+  }
+
   .tabnav {
     max-width:1250px; margin:10px auto 0;
     display:flex; gap:4px; overflow-x:auto; scrollbar-width:none;
@@ -433,7 +458,6 @@
     margin-top:10px; font-weight:600;
   }
 
-  /* MP3 STATUS LIST */
   .mp3-list { display:flex; flex-direction:column; gap:5px; }
   .mp3-item {
     display:flex; align-items:center; gap:8px;
@@ -445,6 +469,23 @@
   .mp3-item.missing { background:#f1f5f9; border-color:#cbd5e1; color:#64748b; cursor:default; }
   .mp3-item.has:hover { transform:translateX(3px); box-shadow:0 2px 8px rgba(16,185,129,.2); }
   .mp3-item code { background:rgba(0,0,0,.06); padding:1px 5px; border-radius:4px; font-size:.72rem; }
+
+  .voice-chance-box {
+    margin-top:10px; padding:10px 12px; border-radius:10px;
+    background:#eff6ff; border:1px solid #bfdbfe;
+  }
+  .voice-chance-box label {
+    font-size:.78rem; font-weight:800; color:#1e40af;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:6px;
+  }
+  .voice-chance-box .pct {
+    background:#3b82f6; color:#fff; padding:2px 8px;
+    border-radius:99px; font-size:.74rem; font-variant-numeric:tabular-nums;
+  }
+  .voice-chance-box .sub {
+    font-size:.68rem; color:#1e40af; margin-top:6px; font-weight:600; opacity:.85; line-height:1.35;
+  }
 </style>
 </head>
 <body>
@@ -467,7 +508,7 @@
     <div class="modal-actions">
       <button class="btn-ok" onclick="AlertEngine.warningAction()">Understood</button>
     </div>
-    <div class="modal-footer">Tap outside or press button to dismiss · Sound will play once</div>
+    <div class="modal-footer">Tap outside or press button to dismiss · 3 min snooze</div>
   </div>
 </div>
 
@@ -492,7 +533,7 @@
       <button class="btn-evac" onclick="AlertEngine.dangerAction('evacuate')">🏃 Evacuate Now</button>
       <button class="btn-safe" onclick="AlertEngine.dangerAction('safe')">✅ I Am Safe (Snooze 5 min)</button>
     </div>
-    <div class="modal-footer">🔊 Alarm repeats until you respond · Stay away from the slope</div>
+    <div class="modal-footer">🔊 Alarm repeats until you respond · Snooze is saved across reloads</div>
   </div>
 </div>
 
@@ -505,11 +546,17 @@
         <div class="sub"><span id="modeTag">Auto mode</span> · Global Analytics</div>
       </div>
     </div>
-    <div class="topmetrics">
-      <div class="risk-mini" id="riskMini">Risk <span id="riskMiniScore">0</span></div>
-      <div id="liveBadge"><div class="dot"></div><span id="liveBadgeText">SYNCING</span></div>
-      <div id="batteryPill">🔋 <span id="batPct">--%</span></div>
-      <div id="statusPill">CONNECTING</div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+      <div class="snooze-pill" id="snoozePill">
+        🔇 <span id="snoozeCountdown">--:--</span>
+        <button onclick="AlertEngine.clearSnooze()" title="Cancel snooze">×</button>
+      </div>
+      <div class="topmetrics">
+        <div class="risk-mini" id="riskMini">Risk <span id="riskMiniScore">0</span></div>
+        <div id="liveBadge"><div class="dot"></div><span id="liveBadgeText">SYNCING</span></div>
+        <div id="batteryPill">🔋 <span id="batPct">--%</span></div>
+        <div id="statusPill">CONNECTING</div>
+      </div>
     </div>
   </div>
 
@@ -696,12 +743,24 @@
         <label class="toggle"><input type="checkbox" id="chNotify" checked>📲 Browser Notifications</label>
         <label class="toggle"><input type="checkbox" id="chVoice" checked>🗣️ Voice Alerts (Speech)</label>
         <label class="toggle"><input type="checkbox" id="chVibrate" checked>📳 Mobile Vibration</label>
+
+        <!-- NEW: Custom Voice Chance -->
+        <div class="voice-chance-box">
+          <label>
+            🎙️ Custom voice (MP3) chance
+            <span class="pct" id="voiceChanceVal">1%</span>
+          </label>
+          <input type="range" id="voiceChance" min="0" max="100" step="1" value="1">
+          <div class="sub">
+            Every alarm rolls a dice. Only <b>below this %</b> plays your recorded MP3 (danger.mp3, warning.mp3, etc.).
+            Otherwise plays the normal synthesized alarm (NFPA-T3, siren, doorbell).
+            0 = never use custom MP3 · 100 = always use your voice.
+          </div>
+        </div>
+
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;">
           <button class="ghost" id="reqNotifBtn" onclick="AlertEngine.requestNotification()" style="flex:0 1 auto; margin:0; padding:7px 12px; font-size:.8rem;">🔔 Request Notification Permission</button>
           <span id="notifStatus">Not requested</span>
-        </div>
-        <div class="note">
-          💡 Voice is now ON by default for danger + notification. Sound tries your custom MP3 first, then falls back to synthesized patterns.
         </div>
       </div>
     </div>
@@ -717,13 +776,13 @@
         </div>
         <div class="note">
           💡 Place MP3s in your GitHub repo (<code>Jibsreal/slopenode-data</code>):
-          <br>• <code>sounds/danger.mp3</code> or <code>danger.mp3</code> → danger alarm
-          <br>• <code>sounds/critical.mp3</code> → critical siren
-          <br>• <code>sounds/warning.mp3</code> → warning chime
+          <br>• <code>sounds/danger.mp3</code> or <code>danger.mp3</code> → danger
+          <br>• <code>sounds/critical.mp3</code> → critical
+          <br>• <code>sounds/warning.mp3</code> → warning
           <br>• <code>sounds/notify.mp3</code> → notification
           <br>• <code>sounds/info.mp3</code> → info
-          <br>• <code>sounds/alert.mp3</code> → generic fallback for any level
-          <br>Click any ✅ item to preview. After uploading, hit Reload.
+          <br>• <code>sounds/alert.mp3</code> → fallback
+          <br>Click any ✅ item to preview. Reload after uploading.
         </div>
       </div>
 
@@ -740,7 +799,7 @@
         <button class="warn-btn" onclick="AlertEngine.rollSim(true)">🎲 Roll Dice Now</button>
         <div id="simResult" style="font-size:.8rem; margin-top:8px; font-weight:600; color:var(--muted); text-align:center; min-height:22px;">Not rolled yet</div>
         <div class="note">
-          💡 Simulates the full danger experience (MP3 / voice / notification) at 1–5% chance per poll to verify everything works without real danger. Never shows the danger modal, never logs to history.
+          💡 Simulates the full danger experience (MP3/voice/notification) at 1–5% chance per poll to verify everything works without real danger.
         </div>
       </div>
     </div>
@@ -758,7 +817,11 @@
           <button class="danger-btn" onclick="AlertEngine.test('critical')">☠️ Test Critical</button>
         </div>
         <div class="alert-row">
-          <button class="ghost" onclick="AlertEngine.acknowledge()">🔇 Snooze 5 min</button>
+          <button class="ghost" onclick="AlertEngine.acknowledge(5)">🔇 Snooze 5 min</button>
+          <button class="ghost" onclick="AlertEngine.acknowledge(30)">🔇 Snooze 30 min</button>
+          <button class="ghost" onclick="AlertEngine.clearSnooze()">🔔 Cancel Snooze</button>
+        </div>
+        <div class="alert-row">
           <button class="ghost" onclick="AlertEngine.saveSettings(true)">💾 Save Settings</button>
           <button class="ghost" onclick="AlertEngine.resetDefaults()">↩️ Reset Defaults</button>
         </div>
@@ -826,7 +889,7 @@
         <input type="password" id="ghToken" placeholder="ghp_...">
         <button id="applyBtn" onclick="saveSettings()">📤 Apply Settings to ESP32</button>
         <div id="cmdMsg" style="font-size:.74rem; color:var(--green); margin-top:6px; text-align:center;"></div>
-        <div class="note">💡 Needs <b>Contents: Read & Write</b> permission on <code>slopenode-data</code> repo. Token is stored locally in your browser only.</div>
+        <div class="note">💡 Needs <b>Contents: Read & Write</b> permission on <code>slopenode-data</code> repo.</div>
       </div>
     </div>
 
@@ -843,7 +906,7 @@
           <dt>Poll Interval</dt><dd id="aboutPoll">--</dd>
           <dt>Data Changes</dt><dd id="aboutChanges">0</dd>
         </div>
-        <div class="note">💡 Press <b>R</b> to force immediate refresh. Press <b>1-4</b> to switch tabs.</div>
+        <div class="note">💡 Press <b>R</b> to force refresh · <b>1-4</b> to switch tabs · Snooze persists across reloads.</div>
       </div>
     </div>
   </div>
@@ -866,8 +929,6 @@ const DATA_SOURCES = IS_LOCAL
     ];
 
 const CMD_URL = 'https://api.github.com/repos/Jibsreal/slopenode-data/contents/cmd.json';
-
-// MP3s are ALWAYS fetched from the GitHub repo (both local & remote modes)
 const MP3_BASE = 'https://raw.githubusercontent.com/Jibsreal/slopenode-data/main/';
 
 document.getElementById('modeTag').textContent = IS_LOCAL ? 'Local ESP32 mode' : 'GitHub Pages mode';
@@ -875,58 +936,48 @@ document.getElementById('aboutMode').textContent = IS_LOCAL ? 'Local ESP32 (LAN)
 document.getElementById('aboutSource').textContent = IS_LOCAL ? '/api/data' : 'raw.githubusercontent.com + data.json';
 
 // ============================================================
-// MP3 MANAGER — auto-detects custom MP3s in GitHub repo
+// MP3 MANAGER
 // ============================================================
 class Mp3Manager {
   constructor(base) {
     this.base = base;
-    this.cache = {}; // { type: urlString | false }
+    this.cache = {};
     this.allChecked = false;
     this.TYPES = ['danger', 'critical', 'warning', 'notify', 'info', 'alert'];
   }
-
   pathsFor(type) {
     const list = [];
-    // Specific for this level
     list.push(`sounds/${type}.mp3`);
     list.push(`${type}.mp3`);
-    // Generic fallback for non-info/non-notify
     if (!['info', 'notify'].includes(type)) {
       list.push('sounds/alert.mp3');
       list.push('alert.mp3');
     }
     return list;
   }
-
   async check(type) {
     if (this.cache[type] !== undefined) return this.cache[type];
     for (const p of this.pathsFor(type)) {
       const url = this.base + p;
       try {
         const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
-        if (r.ok) {
-          this.cache[type] = url;
-          return url;
-        }
-      } catch (e) { /* try next */ }
+        if (r.ok) { this.cache[type] = url; return url; }
+      } catch (e) {}
     }
     this.cache[type] = false;
     return false;
   }
-
   async checkAll() {
     await Promise.all(this.TYPES.map(t => this.check(t)));
     this.allChecked = true;
     this.renderStatus();
   }
-
   async reload() {
     this.cache = {};
     this.allChecked = false;
     this.renderStatus();
     await this.checkAll();
   }
-
   async play(type) {
     let url = this.cache[type];
     if (url === undefined) url = await this.check(type);
@@ -934,7 +985,6 @@ class Mp3Manager {
     try {
       const audio = new Audio(url);
       audio.volume = 0.7;
-      // Return promise but don't block callers
       await audio.play();
       return true;
     } catch (e) {
@@ -942,7 +992,6 @@ class Mp3Manager {
       return false;
     }
   }
-
   async testPlay(type) {
     if (!this.cache[type]) return;
     try {
@@ -954,15 +1003,12 @@ class Mp3Manager {
       showToast('❌ Play failed', 'Browser may require user gesture', 'warn', 3000);
     }
   }
-
   has(type) { return !!this.cache[type]; }
-
   renderStatus() {
     const el = document.getElementById('mp3Status');
     if (!el) return;
     const items = this.TYPES.map(t => {
       const has = this.has(t);
-      const label = t === 'warning' ? 'warning' : t;
       const desc = { danger:'Danger alarm', critical:'Critical siren', warning:'Warning chime', notify:'Notification', info:'Info', alert:'Fallback (any level)' }[t] || t;
       return `<div class="mp3-item ${has ? 'has' : 'missing'}" ${has ? `onclick="mp3Manager.testPlay('${t}')"` : ''}>
         <span style="font-size:1.1rem;">${has ? '✅' : '❌'}</span>
@@ -975,17 +1021,13 @@ class Mp3Manager {
     el.innerHTML = items;
   }
 }
-
 const mp3Manager = new Mp3Manager(MP3_BASE);
 
 // ============================================================
 // REALISTIC SOUND ENGINE
 // ============================================================
 class SoundEngine {
-  constructor() {
-    this.ctx = null;
-    this.master = null;
-  }
+  constructor() { this.ctx = null; this.master = null; }
   ensure() {
     if (!this.ctx) {
       const C = window.AudioContext || window.webkitAudioContext;
@@ -1001,14 +1043,11 @@ class SoundEngine {
   bell(freq, dur, vol, when) {
     const ctx = this.ensure(); if (!ctx) return;
     const t0 = ctx.currentTime + when;
-    const harmonics = [
-      { r: 1, a: 1.0 }, { r: 2, a: 0.42 }, { r: 3, a: 0.18 }, { r: 4.2, a: 0.08 }
-    ];
+    const harmonics = [ { r:1,a:1.0 },{ r:2,a:0.42 },{ r:3,a:0.18 },{ r:4.2,a:0.08 } ];
     harmonics.forEach(h => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq * h.r;
+      osc.type = 'sine'; osc.frequency.value = freq * h.r;
       g.gain.setValueAtTime(0, t0);
       g.gain.linearRampToValueAtTime(vol * h.a, t0 + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -1024,8 +1063,7 @@ class SoundEngine {
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
     osc1.type = 'sawtooth'; osc2.type = 'square';
-    osc1.frequency.value = freq;
-    osc2.frequency.value = freq * 1.007;
+    osc1.frequency.value = freq; osc2.frequency.value = freq * 1.007;
     filter.type = 'bandpass';
     filter.frequency.value = freq * 2;
     filter.Q.value = 2.4;
@@ -1049,11 +1087,11 @@ class SoundEngine {
     osc.frequency.setValueAtTime(startFreq, t0);
     osc.frequency.linearRampToValueAtTime(endFreq, t0 + dur);
     sub.type = 'sawtooth';
-    sub.frequency.setValueAtTime(startFreq / 2, t0);
-    sub.frequency.linearRampToValueAtTime(endFreq / 2, t0 + dur);
+    sub.frequency.setValueAtTime(startFreq/2, t0);
+    sub.frequency.linearRampToValueAtTime(endFreq/2, t0 + dur);
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(startFreq * 3, t0);
-    filter.frequency.linearRampToValueAtTime(endFreq * 3, t0 + dur);
+    filter.frequency.setValueAtTime(startFreq*3, t0);
+    filter.frequency.linearRampToValueAtTime(endFreq*3, t0 + dur);
     filter.Q.value = 3;
     g.gain.setValueAtTime(0, t0);
     g.gain.linearRampToValueAtTime(vol, t0 + 0.12);
@@ -1065,17 +1103,10 @@ class SoundEngine {
     osc.stop(t0 + dur + 0.1); sub.stop(t0 + dur + 0.1);
   }
   info() { this.bell(880, 0.4, 0.25, 0); }
-  notify() {
-    [1046.5, 1318.5, 1567.98].forEach((f, i) => this.bell(f, 0.35, 0.22, i * 0.06));
-  }
+  notify() { [1046.5, 1318.5, 1567.98].forEach((f, i) => this.bell(f, 0.35, 0.22, i * 0.06)); }
   warn() { this.bell(659.25, 0.5, 0.35, 0); this.bell(523.25, 0.7, 0.35, 0.4); }
-  danger() {
-    [0, 0.5, 1.0, 3.0, 3.5, 4.0].forEach(w => this.alarmBeep(960, 0.42, 0.4, w));
-  }
-  critical() {
-    this.sirenSweep(400, 1400, 1.8, 0.45, 0);
-    this.sirenSweep(1400, 400, 1.8, 0.45, 2.0);
-  }
+  danger() { [0, 0.5, 1.0, 3.0, 3.5, 4.0].forEach(w => this.alarmBeep(960, 0.42, 0.4, w)); }
+  critical() { this.sirenSweep(400, 1400, 1.8, 0.45, 0); this.sirenSweep(1400, 400, 1.8, 0.45, 2.0); }
 }
 const soundEngine = new SoundEngine();
 
@@ -1115,7 +1146,7 @@ function showToast(title, body, type = 'info', duration = 4000) {
 }
 
 // ============================================================
-// ALERT ENGINE v3
+// ALERT ENGINE v4 (snooze persistence + voice chance)
 // ============================================================
 const AlertEngine = {
   DEFAULTS: {
@@ -1124,7 +1155,8 @@ const AlertEngine = {
     thVibWarn: 0.8, thVibDanger: 2.0,
     thBatLow: 20, thBatCrit: 10,
     chSound: true, chNotify: true, chVoice: true, chVibrate: true,
-    simEnabled: false, simChance: 3
+    simEnabled: false, simChance: 3,
+    voiceChance: 1
   },
   settings: {},
   history: [],
@@ -1140,11 +1172,23 @@ const AlertEngine = {
     timerInterval: null, soundInterval: null, etaSecs: Infinity
   },
   warningModalState: { active: false },
+  _snoozeTimer: null,
 
   init() {
     try { this.settings = JSON.parse(localStorage.getItem('slopenode.settings') || '{}'); } catch { this.settings = {}; }
     try { this.history = JSON.parse(localStorage.getItem('slopenode.alerts') || '[]'); } catch { this.history = []; }
 
+    // Restore persisted snooze
+    try {
+      const saved = JSON.parse(localStorage.getItem('slopenode.snooze') || 'null');
+      if (saved && saved.until && saved.until > Date.now()) {
+        this.state.snoozeUntil = saved.until;
+      } else if (saved) {
+        localStorage.removeItem('slopenode.snooze');
+      }
+    } catch (e) {}
+
+    // Bind DEFAULTS checkboxes/number inputs
     Object.keys(this.DEFAULTS).forEach(k => {
       const v = this.settings[k] !== undefined ? this.settings[k] : this.DEFAULTS[k];
       const el = document.getElementById(k);
@@ -1158,15 +1202,34 @@ const AlertEngine = {
     const sc = document.getElementById('simChance');
     const scv = document.getElementById('simChanceVal');
     if (sc && scv) {
-      const update = () => { scv.textContent = sc.value + '%'; if (this.settings.simChance !== parseFloat(sc.value)) this.saveSettings(); };
-      sc.addEventListener('input', update);
-      sc.value = this.settings.simChance || 3;
-      scv.textContent = sc.value + '%';
+      const saved = this.settings.simChance !== undefined ? this.settings.simChance : this.DEFAULTS.simChance;
+      sc.value = saved;
+      scv.textContent = saved + '%';
+      sc.addEventListener('input', () => {
+        scv.textContent = sc.value + '%';
+        this.saveSettings();
+      });
+    }
+
+    // Voice chance slider
+    const vc = document.getElementById('voiceChance');
+    const vcv = document.getElementById('voiceChanceVal');
+    if (vc && vcv) {
+      const saved = this.settings.voiceChance !== undefined ? this.settings.voiceChance : this.DEFAULTS.voiceChance;
+      vc.value = saved;
+      vcv.textContent = saved + '%';
+      vc.addEventListener('input', () => {
+        vcv.textContent = vc.value + '%';
+        this.saveSettings();
+      });
     }
 
     this.updateNotifStatus();
     this.renderHistory();
     this.updateTabBadge();
+    this.updateSnoozeBanner();
+    this.updateTopBarSnooze();
+    this.startSnoozeWatcher();
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.dangerModalState.active) {
@@ -1194,7 +1257,8 @@ const AlertEngine = {
       const el = document.getElementById(k);
       if (!el) { s[k] = this.DEFAULTS[k]; return; }
       if (el.type === 'checkbox') s[k] = el.checked;
-      else s[k] = parseFloat(el.value) || this.DEFAULTS[k];
+      else s[k] = parseFloat(el.value);
+      if (isNaN(s[k])) s[k] = this.DEFAULTS[k];
     });
     this.settings = s;
     localStorage.setItem('slopenode.settings', JSON.stringify(s));
@@ -1211,8 +1275,10 @@ const AlertEngine = {
       else el.value = this.DEFAULTS[k];
     });
     const scv = document.getElementById('simChanceVal');
-    if (scv) scv.textContent = (this.DEFAULTS.simChance || 3) + '%';
-    showToast('↩️ Defaults restored', 'All thresholds back to factory values', 'info');
+    if (scv) scv.textContent = this.DEFAULTS.simChance + '%';
+    const vcv = document.getElementById('voiceChanceVal');
+    if (vcv) vcv.textContent = this.DEFAULTS.voiceChance + '%';
+    showToast('↩️ Defaults restored', 'All settings back to factory values', 'info');
   },
 
   thresholdsFromUI() {
@@ -1251,7 +1317,75 @@ const AlertEngine = {
     } catch (e) { showToast('❌ Error', e.message, 'danger'); }
   },
 
-  // MAIN SOUND DISPATCH — tries MP3 first, falls back to synthesized
+  // ===== SNOOZE MANAGEMENT (v2) =====
+  setSnooze(ms, reason) {
+    this.state.snoozeUntil = Date.now() + ms;
+    try {
+      localStorage.setItem('slopenode.snooze', JSON.stringify({ until: this.state.snoozeUntil, reason }));
+    } catch (e) {}
+    this.updateSnoozeBanner();
+    this.updateTopBarSnooze();
+    this.startSnoozeWatcher();
+  },
+
+  clearSnooze() {
+    this.state.snoozeUntil = 0;
+    try { localStorage.removeItem('slopenode.snooze'); } catch (e) {}
+    this.state.activeKeys = {}; // re-fire alerts
+    this.updateSnoozeBanner();
+    this.updateTopBarSnooze();
+    showToast('🔔 Snooze cancelled', 'Alerts active again', 'info', 2500);
+    if (typeof Poller !== 'undefined' && Poller.forceNow) Poller.forceNow();
+  },
+
+  updateTopBarSnooze() {
+    const pill = document.getElementById('snoozePill');
+    const cd = document.getElementById('snoozeCountdown');
+    if (!pill) return;
+    if (this.state.snoozeUntil > Date.now()) {
+      pill.classList.add('show');
+      const rem = Math.max(0, (this.state.snoozeUntil - Date.now()) / 1000);
+      const m = Math.floor(rem / 60);
+      const s = Math.floor(rem % 60);
+      if (cd) cd.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    } else {
+      pill.classList.remove('show');
+    }
+  },
+
+  startSnoozeWatcher() {
+    if (this._snoozeTimer) return;
+    this._snoozeTimer = setInterval(() => {
+      if (this.state.snoozeUntil > 0) {
+        if (Date.now() >= this.state.snoozeUntil) {
+          // Expired
+          this.state.snoozeUntil = 0;
+          try { localStorage.removeItem('slopenode.snooze'); } catch (e) {}
+          this.state.activeKeys = {}; // re-fire everything
+          this.updateSnoozeBanner();
+          this.updateTopBarSnooze();
+          showToast('🔔 Snooze expired', 'Alerts are active again', 'info', 3000);
+          if (typeof Poller !== 'undefined' && Poller.forceNow) Poller.forceNow();
+        } else {
+          this.updateTopBarSnooze();
+        }
+      }
+    }, 1000);
+  },
+
+  updateSnoozeBanner() {
+    const b = document.getElementById('snoozeBanner');
+    if (!b) return;
+    if (Date.now() < this.state.snoozeUntil) {
+      b.classList.add('show');
+      const until = new Date(this.state.snoozeUntil);
+      document.getElementById('snoozeUntil').textContent = until.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    } else {
+      b.classList.remove('show');
+    }
+  },
+
+  // ===== SOUND DISPATCH (chance gating for custom MP3) =====
   playSound(level) {
     if (!this.settings.chSound) return;
     if (Date.now() < this.state.snoozeUntil) return;
@@ -1260,18 +1394,33 @@ const AlertEngine = {
     if (minGap && now - this.state.lastSoundAt < minGap) return;
     this.state.lastSoundAt = now;
 
-    // Try MP3 first (async, non-blocking)
     const mp3Type = level === 'warn' ? 'warning' : level;
-    mp3Manager.play(mp3Type).then(played => {
-      if (played) return;
-      // Fall back to synthesized
+    const voiceChance = parseFloat(this.settings.voiceChance);
+    const chance = isNaN(voiceChance) ? 1 : voiceChance;
+    const roll = Math.random() * 100;
+    const useCustomVoice = roll < chance;
+
+    const playSynth = () => {
       try {
         if (level === 'info') soundEngine.info();
         else if (level === 'warn') soundEngine.warn();
         else if (level === 'danger') soundEngine.danger();
         else if (level === 'critical') soundEngine.critical();
       } catch (e) { console.warn('sound failed', e); }
-    });
+    };
+
+    if (useCustomVoice) {
+      mp3Manager.play(mp3Type).then(played => {
+        if (played) {
+          showToast('🎙️ Custom voice', `Your ${mp3Type}.mp3 played (roll ${roll.toFixed(1)}% < ${chance}%)`, 'info', 2000);
+        } else {
+          // MP3 not present → fall back to synth
+          playSynth();
+        }
+      });
+    } else {
+      playSynth();
+    }
   },
 
   notify(title, body, level) {
@@ -1285,11 +1434,7 @@ const AlertEngine = {
     try {
       const n = new Notification(
         `SlopeNode ${level === 'critical' ? '☠️' : level === 'danger' ? '🚨' : level === 'warn' ? '⚠️' : 'ℹ️'} ${title}`,
-        {
-          body, tag: 'slopenode-alert',
-          requireInteraction: level === 'critical' || level === 'danger',
-          silent: true
-        }
+        { body, tag: 'slopenode-alert', requireInteraction: level === 'critical' || level === 'danger', silent: true }
       );
       n.onclick = () => { window.focus(); n.close(); };
     } catch (e) { console.warn('notif failed', e); }
@@ -1315,24 +1460,14 @@ const AlertEngine = {
     try { navigator.vibrate(pattern); } catch (e) {}
   },
 
-  acknowledge() {
-    this.state.snoozeUntil = Date.now() + 5 * 60 * 1000;
-    this.updateSnoozeBanner();
-    showToast('🔇 Snoozed for 5 min', 'Alerts muted — visual warnings still show', 'info');
+  acknowledge(minutes = 5) {
+    this.setSnooze(minutes * 60 * 1000, 'manual');
+    this.hideDangerModal(true);
+    showToast(`🔇 Snoozed ${minutes} min`, 'Alerts muted — visual warnings still show', 'info');
     if (window.speechSynthesis) speechSynthesis.cancel();
   },
 
-  updateSnoozeBanner() {
-    const b = document.getElementById('snoozeBanner');
-    if (!b) return;
-    if (Date.now() < this.state.snoozeUntil) {
-      b.classList.add('show');
-      document.getElementById('snoozeUntil').textContent = new Date(this.state.snoozeUntil).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-    } else {
-      b.classList.remove('show');
-    }
-  },
-
+  // ===== MODALS =====
   showDangerModal(alert, d, etaSecs) {
     const modal = document.getElementById('dangerModal');
     const state = this.dangerModalState;
@@ -1405,13 +1540,12 @@ const AlertEngine = {
   dangerAction(action) {
     this.hideDangerModal(true);
     if (action === 'evacuate') {
-      this.state.snoozeUntil = Date.now() + 30 * 60 * 1000;
+      this.setSnooze(30 * 60 * 1000, 'evacuate');
       showToast('🏃 Evacuation acknowledged', 'Sounds snoozed 30 min · Stay safe!', 'info', 6000);
     } else {
-      this.state.snoozeUntil = Date.now() + 5 * 60 * 1000;
+      this.setSnooze(5 * 60 * 1000, 'safe');
       showToast('✅ Acknowledged', 'Sounds snoozed 5 min · Stay alert', 'info');
     }
-    this.updateSnoozeBanner();
     if (window.speechSynthesis) speechSynthesis.cancel();
   },
 
@@ -1422,15 +1556,16 @@ const AlertEngine = {
     document.getElementById('warningModal').classList.add('show');
     this.playSound('warn');
   },
+
   hideWarningModal() {
     if (!this.warningModalState.active) return;
     document.getElementById('warningModal').classList.remove('show');
     this.warningModalState.active = false;
   },
+
   warningAction() {
     this.hideWarningModal();
-    this.state.snoozeUntil = Date.now() + 3 * 60 * 1000;
-    this.updateSnoozeBanner();
+    this.setSnooze(3 * 60 * 1000, 'warning');
     showToast('✅ Acknowledged', 'Warning dismissed · 3 min snooze', 'info');
   },
 
@@ -1457,7 +1592,7 @@ const AlertEngine = {
   fireSimulatedDanger() {
     showToast('🎲 SIMULATION DANGER', 'Testing MP3 + voice + notification', 'warn', 5000);
     this.playSound('danger');
-    this.speak('Simulated danger alert. This is only a test. Slope failure is not actually occurring.');
+    this.speak('Simulated danger alert. This is only a test.');
     this.notify('SIMULATION: Danger', 'This is a test. No real danger.', 'danger');
     this.vibrate([200, 100, 200, 100, 400]);
   },
@@ -1486,27 +1621,27 @@ const AlertEngine = {
     const activeNow = {};
 
     let hasDanger = false, dangerAlert = null;
-    let hasCritical = false, criticalAlert = null;
     let hasWarning = false, warningAlert = null;
 
     alerts.forEach(a => {
       const firstTime = !this.state.activeKeys[a.key];
       activeNow[a.key] = true;
-      if (a.level === 'danger') { hasDanger = true; if (!dangerAlert) dangerAlert = a; }
-      else if (a.level === 'critical') { hasCritical = true; if (!criticalAlert) criticalAlert = a; hasDanger = true; if (!dangerAlert) dangerAlert = a; }
+      if (a.level === 'danger' || a.level === 'critical') { hasDanger = true; if (!dangerAlert) dangerAlert = a; }
       else if (a.level === 'warn') { hasWarning = true; if (!warningAlert) warningAlert = a; }
 
       if (firstTime) {
         this.log(a, d);
-        this.notify(a.title, a.msg, a.level);
-        // Voice with full title + message
-        const prefix = a.level === 'critical' ? 'Critical alert' : a.level === 'danger' ? 'Danger alert' : a.level === 'warn' ? 'Warning' : 'Alert';
-        this.speak(`${prefix}. ${a.title}. ${a.msg}`);
+        // During snooze, only visual toast — no sound/notify/speak
+        if (!snoozed) {
+          this.notify(a.title, a.msg, a.level);
+          const prefix = a.level === 'critical' ? 'Critical alert' : a.level === 'danger' ? 'Danger alert' : a.level === 'warn' ? 'Warning' : 'Alert';
+          this.speak(`${prefix}. ${a.title}. ${a.msg}`);
+        }
         if (a.level === 'danger' || a.level === 'critical') {
-          this.vibrate([200, 100, 200, 100, 400]);
+          if (!snoozed) this.vibrate([200, 100, 200, 100, 400]);
           showToast(`🚨 ${a.title}`, a.msg, 'danger', 8000);
         } else if (a.level === 'warn') {
-          this.vibrate([150, 80, 150]);
+          if (!snoozed) this.vibrate([150, 80, 150]);
           showToast(`⚠️ ${a.title}`, a.msg, 'warn', 5000);
         } else {
           showToast(`ℹ️ ${a.title}`, a.msg, 'info', 4000);
@@ -1536,7 +1671,6 @@ const AlertEngine = {
       if (this.warningModalState.active) this.hideWarningModal();
     }
 
-    // Random simulation (independent of real alerts)
     if (this.settings.simEnabled) {
       this.rollSim(false);
     }
@@ -1624,7 +1758,7 @@ const AlertEngine = {
       this.hideDangerModal(true);
       setTimeout(() => {
         this.showDangerModal(a, sampleD, sampleEta);
-        this.speak(level === 'critical' ? 'Critical alert. Test Critical. This is a test.' : 'Danger. Test Danger. Slope failure simulated.');
+        this.speak(level === 'critical' ? 'Critical alert. Test Critical.' : 'Danger. Test Danger.');
         this.vibrate([200, 100, 200, 100, 400]);
       }, 100);
       showToast(`🚨 Test ${level.toUpperCase()}`, a.title, 'danger', 4000);
