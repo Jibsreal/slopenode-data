@@ -19,9 +19,9 @@
 
   .kv { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e2e8f0; font-size:.86rem; color:var(--muted); }
   .kv b { color:var(--text); }
-  .stat-box { background:#f0fdf4; border:1px solid var(--border); border-radius:12px; padding:15px; text-align:center; }
-  .stat-box span { display:block; font-size:.75rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
-  .stat-box b { font-size:1.3rem; color:var(--text); }
+  .stat-box { background:#f0fdf4; border:1px solid var(--border); border-radius:12px; padding:15px; text-align:center; flex:1; min-width:100px; }
+  .stat-box span { display:block; font-size:.72rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .stat-box b { font-size:1.25rem; color:var(--text); }
 
   .axis { display:grid; grid-template-columns:22px 1fr 56px; gap:8px; align-items:center; margin:6px 0; font-size:.8rem; color:var(--muted); }
   .axbar { height:8px; border-radius:4px; background:#e2e8f0; position:relative; overflow:hidden; }
@@ -49,6 +49,13 @@
 
   .risk-bar { height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 10px; }
   .risk-fill { height: 100%; width: 0%; transition: width 0.5s, background-color 0.5s; background: var(--green); }
+
+  .range-btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .rb { padding:8px 16px; border-radius:10px; border:1px solid var(--border); background:#fff; cursor:pointer; font-weight:700; font-size:.8rem; color:var(--text); width:auto; margin:0; }
+  .rb.active { background:var(--green); color:#fff; border-color:var(--green); }
+  .rb:hover { background:#ecfdf5; }
+  .rb.active:hover { background:var(--green); }
+  .note { font-size:.75rem; color:var(--muted); margin-top:6px; }
 </style>
 </head>
 <body>
@@ -108,10 +115,10 @@
       <h3>Soil Moisture vs. Ground Tilt (Live)</h3>
       <canvas id="liveChart" height="120"></canvas>
       <div style="display:flex; gap:10px; margin-top:15px;">
-        <div class="stat-box" style="flex:1;"><span>Moisture Min</span><b id="sMin">--</b></div>
-        <div class="stat-box" style="flex:1;"><span>Moisture Avg</span><b id="sAvg">--</b></div>
-        <div class="stat-box" style="flex:1;"><span>Moisture Max</span><b id="sMax">--</b></div>
-        <div class="stat-box" style="flex:1;"><span>Trend</span><b id="sTrend">--</b></div>
+        <div class="stat-box"><span>Moisture Min</span><b id="sMin">--</b></div>
+        <div class="stat-box"><span>Moisture Avg</span><b id="sAvg">--</b></div>
+        <div class="stat-box"><span>Moisture Max</span><b id="sMax">--</b></div>
+        <div class="stat-box"><span>Trend</span><b id="sTrend">--</b></div>
       </div>
     </div>
 
@@ -164,27 +171,45 @@
       <div class="kv">Temperature<b><span id="temp">--</span> &deg;C</b></div>
       <div class="kv" style="color:var(--red);">Instability (Vibration)<b id="vibLevel" style="color:var(--red);">--</b></div>
     </div>
+
+    <div class="card c12">
+      <h3>Historical Range Analysis</h3>
+      <div class="range-btns">
+        <button class="rb active" data-r="1h" onclick="selectRange('1h',event)">1 Hour</button>
+        <button class="rb" data-r="24h" onclick="selectRange('24h',event)">24 Hours</button>
+        <button class="rb" data-r="7d" onclick="selectRange('7d',event)">1 Week</button>
+        <button class="rb" data-r="30d" onclick="selectRange('30d',event)">1 Month</button>
+      </div>
+      <canvas id="histChart" height="90"></canvas>
+      <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
+        <div class="stat-box"><span>Min Moisture</span><b id="hMin">--</b></div>
+        <div class="stat-box"><span>Avg Moisture</span><b id="hAvg">--</b></div>
+        <div class="stat-box"><span>Max Moisture</span><b id="hMax">--</b></div>
+        <div class="stat-box"><span>Max Tilt</span><b id="hTilt">--</b></div>
+        <div class="stat-box"><span>Points</span><b id="hPts">--</b></div>
+      </div>
+      <div class="note" id="histNote">Loading history...</div>
+    </div>
   </div>
 </div>
 
 <script>
-// Relative path: served directly by GitHub Pages (no API rate limit!)
+// Served directly by GitHub Pages -> no REST API rate limit
 const DATA_URL = 'data.json';
 
-// GitHub API only used for authenticated command writes
+// GitHub API only for authenticated command writes
 const USER = "Jibsreal";
 const REPO = "slopenode-data";
 const CMD_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/cmd.json`;
 
-let chart;
+let chart, histChart;
 let lastFetchTime = Date.now();
 let lastKnownBattery = 100;
 let isOffline = false;
-
-let prevMoisture = null;
-let prevTilt = null;
-let prevTime = null;
+let prevMoisture = null, prevTilt = null, prevTime = null;
 let evacActive = false;
+let cachedHistory = null;
+let currentRange = '1h';
 
 setInterval(() => {
   if (Date.now() - lastFetchTime > 90000 && !isOffline) {
@@ -196,7 +221,7 @@ setInterval(() => {
   }
 }, 10000);
 
-function initChart() {
+function initCharts() {
   chart = new Chart(document.getElementById('liveChart').getContext('2d'), {
     type: 'line',
     data: { labels: [], datasets: [
@@ -212,6 +237,21 @@ function initChart() {
       plugins: { legend: { position: 'top' } }
     }
   });
+  histChart = new Chart(document.getElementById('histChart').getContext('2d'), {
+    type: 'line',
+    data: { labels: [], datasets: [
+      { label: 'Moisture %', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.3, pointRadius: 0, yAxisID: 'y' },
+      { label: 'Tilt °', data: [], borderColor: '#f59e0b', borderDash: [5,5], tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
+    ]},
+    options: { responsive: true, animation: false,
+      scales: {
+        y: { min: 0, max: 100 },
+        y1: { min: 0, max: 45, position: 'right' },
+        x: { display: false }
+      },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
 }
 
 function setBars(id, v) {
@@ -221,19 +261,15 @@ function setBars(id, v) {
 
 function runPredictiveAnalysis(d) {
   const now = Date.now();
-  let risk = 0;
-  let riskReasons = [];
-
+  let risk = 0, riskReasons = [];
   const accelMag = Math.sqrt((d.accX||0)**2 + (d.accY||0)**2 + (d.accZ||0)**2);
   const vibration = Math.abs(accelMag - 9.8);
   document.getElementById('vibLevel').textContent = vibration.toFixed(2) + ' m/s²';
 
   if (vibration > 2.0) { risk += 25; riskReasons.push("Severe ground shaking"); }
   else if (vibration > 0.8) { risk += 10; riskReasons.push("Micro-tremors detected"); }
-
   if (d.moisture > 80) { risk += 30; riskReasons.push("Soil saturated"); }
   else if (d.moisture > 65) { risk += 15; }
-
   if (d.tilt > 15) { risk += 35; riskReasons.push("Slope angle failing"); }
   else if (d.tilt > 8) { risk += 15; }
 
@@ -242,23 +278,18 @@ function runPredictiveAnalysis(d) {
     if (timeDiffSec > 5) {
       const moistureRate = (d.moisture - prevMoisture) / timeDiffSec;
       const tiltRate = (d.tilt - prevTilt) / timeDiffSec;
-
-      let etaSecs = Infinity;
-      let etaReason = "Stable";
-
+      let etaSecs = Infinity, etaReason = "Stable";
       const rainPred = document.getElementById('rainPrediction');
+
       if (moistureRate > 0.01) {
-        rainPred.textContent = "HEAVY RAIN DETECTED";
-        rainPred.style.color = "var(--red)";
+        rainPred.textContent = "HEAVY RAIN DETECTED"; rainPred.style.color = "var(--red)";
         const timeToWet = (85 - d.moisture) / moistureRate;
         if (timeToWet < etaSecs) { etaSecs = timeToWet; etaReason = "Heavy rain waterlogging"; }
         risk += 15;
       } else if (moistureRate > 0.002) {
-        rainPred.textContent = "Light Rain / Dampening";
-        rainPred.style.color = "var(--yellow)";
+        rainPred.textContent = "Light Rain / Dampening"; rainPred.style.color = "var(--yellow)";
       } else {
-        rainPred.textContent = "Dry / Evaporating";
-        rainPred.style.color = "var(--green)";
+        rainPred.textContent = "Dry / Evaporating"; rainPred.style.color = "var(--green)";
       }
 
       if (tiltRate > 0.005) {
@@ -274,53 +305,88 @@ function runPredictiveAnalysis(d) {
         else etaText.textContent = `> 1 Hour`;
         document.getElementById('etaReason').textContent = etaReason;
       } else {
-        etaText.textContent = "Safe";
-        document.getElementById('etaReason').textContent = "No immediate threat";
+        etaText.textContent = "Safe"; document.getElementById('etaReason').textContent = "No immediate threat";
       }
     }
   }
-
-  prevMoisture = d.moisture;
-  prevTilt = d.tilt;
-  prevTime = now;
+  prevMoisture = d.moisture; prevTilt = d.tilt; prevTime = now;
 
   risk = Math.min(100, Math.round(risk));
   document.getElementById('riskScore').textContent = risk;
-
-  const rBar = document.getElementById('riskBar');
-  rBar.style.width = risk + '%';
+  const rBar = document.getElementById('riskBar'); rBar.style.width = risk + '%';
   const riskText = document.getElementById('riskText');
 
   if (risk >= 75) {
-    rBar.style.backgroundColor = 'var(--red)';
-    riskText.style.color = 'var(--red)';
+    rBar.style.backgroundColor = 'var(--red)'; riskText.style.color = 'var(--red)';
     riskText.textContent = riskReasons.length > 0 ? riskReasons.join(" + ") : "CRITICAL LANDSLIDE RISK";
     if (!evacActive) { evacActive = true; document.getElementById('evacOverlay').style.display = 'flex'; }
   } else if (risk >= 40) {
-    rBar.style.backgroundColor = 'var(--yellow)';
-    riskText.style.color = 'var(--yellow)';
+    rBar.style.backgroundColor = 'var(--yellow)'; riskText.style.color = 'var(--yellow)';
     riskText.textContent = "Warning: " + (riskReasons.join(", ") || "Ground unstable");
     if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
   } else {
-    rBar.style.backgroundColor = 'var(--green)';
-    riskText.style.color = 'var(--green)';
+    rBar.style.backgroundColor = 'var(--green)'; riskText.style.color = 'var(--green)';
     riskText.textContent = "Stable & Safe";
     if (evacActive) { evacActive = false; document.getElementById('evacOverlay').style.display = 'none'; }
   }
 }
 
+function renderRangeFromObj(range, obj) {
+  const pts = obj.pts || obj.points || [];
+  if (!pts.length) {
+    histChart.data.labels = [];
+    histChart.data.datasets[0].data = [];
+    histChart.data.datasets[1].data = [];
+    histChart.update();
+    document.getElementById('histNote').textContent = 'No history points for ' + range + ' yet (log still building or NTP not synced).';
+    return;
+  }
+
+  const norm = pts.map(p => {
+    if (Array.isArray(p)) return { t: p[0], m: p[1], ti: p[2] };
+    return { t: p.t, m: p.m, ti: p.ti };
+  });
+
+  histChart.data.labels = norm.map(p => new Date(p.t * 1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
+  histChart.data.datasets[0].data = norm.map(p => p.m);
+  histChart.data.datasets[1].data = norm.map(p => p.ti);
+  histChart.update();
+
+  document.getElementById('hMin').textContent = Number(obj.min || 0).toFixed(1) + '%';
+  document.getElementById('hAvg').textContent = Number(obj.avg || 0).toFixed(1) + '%';
+  document.getElementById('hMax').textContent = Number(obj.max || 0).toFixed(1) + '%';
+  document.getElementById('hTilt').textContent = Number(obj.maxTilt || 0).toFixed(1) + '°';
+  document.getElementById('hPts').textContent = obj.count != null ? obj.count : norm.length;
+  document.getElementById('histNote').textContent = 'Embedded in data.json (updates every 30s).';
+}
+
+function renderRange(range) {
+  currentRange = range;
+  if (!cachedHistory || !cachedHistory[range]) {
+    document.getElementById('histNote').textContent = 'Waiting for data.json with hist...';
+    return;
+  }
+  renderRangeFromObj(range, cachedHistory[range]);
+}
+
+function selectRange(r, ev) {
+  document.querySelectorAll('.rb').forEach(b => b.classList.remove('active'));
+  if (ev) ev.target.classList.add('active');
+  renderRange(r);
+}
+
 async function fetchData() {
   try {
-    // Fetch plain JSON directly from GitHub Pages / raw repo
     const r = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('Data not ready');
-
     const d = await r.json();
 
     lastFetchTime = Date.now();
-    if (isOffline) {
-      isOffline = false;
-      document.getElementById('offlineOverlay').style.display = 'none';
+    if (isOffline) { isOffline = false; document.getElementById('offlineOverlay').style.display = 'none'; }
+
+    if (d.hist) {
+      cachedHistory = d.hist;
+      renderRange(currentRange);
     }
 
     lastKnownBattery = d.battery !== undefined ? d.battery : 100;
@@ -336,8 +402,7 @@ async function fetchData() {
     if (document.activeElement !== document.getElementById('wetCal')) document.getElementById('wetCal').value = d.wetCal || 1300;
     document.getElementById('statusPill').textContent = d.status || 'UNKNOWN';
     document.getElementById('statusPill').style.background =
-      d.status === 'NORMAL' ? '#d1fae5' :
-      d.status === 'WARNING' ? '#fef3c7' : '#fee2e2';
+      d.status === 'NORMAL' ? '#d1fae5' : (d.status === 'WARNING' ? '#fef3c7' : '#fee2e2');
 
     const f = (v, n) => (v != null ? Number(v).toFixed(n) : 'N/A');
     document.getElementById('accX').textContent = f(d.accX, 2);
@@ -377,7 +442,6 @@ async function fetchData() {
     chart.update();
 
     runPredictiveAnalysis(d);
-
   } catch (e) {
     console.error(e);
   }
@@ -392,9 +456,8 @@ async function saveSettings() {
   btn.textContent = "Sending...";
   document.getElementById('cmdMsg').textContent = "";
 
-  const currentSeq = Math.floor(Date.now() / 1000);
   const cmdData = {
-    sequence: currentSeq,
+    sequence: Math.floor(Date.now() / 1000),
     mute: document.getElementById('muteToggle').checked,
     forceIdle: document.getElementById('idleToggle').checked,
     dryCal: parseInt(document.getElementById('dryCal').value) || 3200,
@@ -430,7 +493,7 @@ async function saveSettings() {
   btn.textContent = "Apply Settings to ESP32";
 }
 
-initChart();
+initCharts();
 fetchData();
 </script>
 </body>
