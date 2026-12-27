@@ -513,6 +513,16 @@
   @media (prefers-reduced-motion: reduce){
     .tab-ink,.meter-fill,.vector-bar i,#bubble{transition:none!important}
   }
+
+  /* ---------- today and outlook ---------- */
+  .ol-head{font-size:1.02rem;font-weight:700;margin:0 0 12px;line-height:1.4}
+  .ol-head.warn{color:var(--warn)}.ol-head.danger{color:var(--danger)}
+  .ol-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .ol-cols>div{min-width:0}
+  .ol-sub{margin:0 0 8px;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .ol-chart{display:block;width:100%;height:120px;margin-top:14px;background:var(--surface-2);border-radius:10px}
+  .ol-chart path,.ol-chart line{vector-effect:non-scaling-stroke}
+  @media(max-width:720px){.ol-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="loading">
@@ -660,6 +670,28 @@
           <div class="vector-row"><span class="lbl">Rate</span><div class="vector-bar"><i id="vRate"></i></div><b id="vRateV">0%</b></div>
         </div>
         <p class="advisory" id="advisoryText">Waiting for telemetry…</p>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-bottom:16px">
+      <div class="card c12">
+        <div class="card-hdr">
+          <h3><svg class="ic"><use href="#i-history"/></svg>Today and Outlook</h3>
+          <span class="tag" id="olConf">Collecting data</span>
+        </div>
+        <p class="ol-head" id="olHead" aria-live="polite">Waiting for readings…</p>
+        <div class="ol-cols">
+          <div>
+            <h4 class="ol-sub">Today so far</h4>
+            <div id="olToday"></div>
+          </div>
+          <div>
+            <h4 class="ol-sub">If the current trend continues</h4>
+            <div id="olNext"></div>
+          </div>
+        </div>
+        <svg class="ol-chart" id="olChart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Recent moisture and projected trend"></svg>
+        <p class="note" id="olNote">Solid: recorded moisture. Dashed: projection. Red line: danger threshold.</p>
       </div>
     </div>
 
@@ -2844,6 +2876,166 @@ function drawDaySpark(canvas, pts) {
 }
 
 /* ============================================================
+   TODAY AND OUTLOOK
+   Straight-line trend over the last 6 h of readings. It is not a
+   landslide forecast: new rain can change conditions quickly.
+   ============================================================ */
+const Outlook = {
+  KEY: 'slopenode.samples',
+  WINDOW: 6 * 3600,
+  OLD: 600,
+  samples: [],
+
+  init() {
+    try { this.samples = JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(this.samples)) this.samples = [];
+  },
+
+  /* keep one live reading per minute, 48 h, so the card works even without history */
+  record(d) {
+    const now = Date.now() / 1000;
+    const t = d.epoch > 1e9 ? d.epoch : (IS_LOCAL ? now : null);
+    if (t == null || now - t > this.OLD || d.status === 'FAULT') return;
+    const last = this.samples[this.samples.length - 1];
+    if (last && t - last.t < 60) return;
+    this.samples.push({ t, m: d.moisture, ti: d.tilt });
+    this.samples = this.samples.filter(p => now - p.t < 48 * 3600);
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.samples)); } catch (e) {}
+  },
+
+  points() {
+    const byMinute = new Map(), now = Date.now() / 1000;
+    const add = (p) => {
+      if (p.t > 1e9 && p.t <= now + 120 && p.m != null) byMinute.set(Math.floor(p.t / 60), p);
+    };
+    Object.values(cachedHistory || {}).forEach(o => { if (o) normPoints(o.pts || o.points).forEach(add); });
+    this.samples.forEach(add);
+    return [...byMinute.values()].sort((a, b) => a.t - b.t);
+  },
+
+  fit(pts, key) {
+    const n = pts.length, t0 = pts[n - 1].t;
+    const x = pts.map(p => (p.t - t0) / 3600), y = pts.map(p => p[key] || 0);
+    const mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0, sxx = 0;
+    x.forEach((v, i) => { sxy += (v - mx) * (y[i] - my); sxx += (v - mx) ** 2; });
+    const slope = sxx ? sxy / sxx : 0;
+    const err = Math.sqrt(x.reduce((a, v, i) => a + (y[i] - my - slope * (v - mx)) ** 2, 0) / n);
+    return { slope, err, now: y[n - 1] };
+  },
+
+  rows(id, list) {
+    $(id).innerHTML = list.map(([k, v]) => `<div class="kv">${escapeHtml(k)}<b>${escapeHtml(v)}</b></div>`).join('');
+  },
+
+  head(text, cls) {
+    const el = $('olHead');
+    if (el.textContent !== text) el.textContent = text;
+    el.className = 'ol-head ' + (cls || '');
+  },
+
+  today(all) {
+    const key = dayKey(new Date());
+    const pts = all.filter(p => dayKey(new Date(p.t * 1000)) === key);
+    if (!pts.length) { this.rows('olToday', [['Readings', 'None recorded today']]); return; }
+    const m = pts.map(p => p.m);
+    const peak = pts.reduce((a, b) => (b.ti || 0) > (a.ti || 0) ? b : a);
+    const time = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const change = m[m.length - 1] - m[0];
+    const list = [
+      ['Moisture change since ' + time(pts[0].t), (change >= 0 ? '+' : '') + change.toFixed(1) + ' points'],
+      ['Moisture range', Math.min(...m).toFixed(1) + ' to ' + Math.max(...m).toFixed(1) + '%'],
+      ['Highest tilt', (peak.ti || 0).toFixed(1) + '° at ' + time(peak.t)],
+      ['Samples used', String(pts.length)]
+    ];
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const prev = all.filter(p => dayKey(new Date(p.t * 1000)) === dayKey(y));
+    if (prev.length >= 5) {
+      const avg = (a) => a.reduce((s, p) => s + p.m, 0) / a.length;
+      const diff = avg(pts) - avg(prev);
+      list.push(['Average vs yesterday', (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' points']);
+    }
+    this.rows('olToday', list);
+  },
+
+  pause(headline, reason) {
+    this.head(headline, 'warn');
+    $('olConf').textContent = 'No projection';
+    this.rows('olNext', [['Outlook', reason]]);
+    $('olChart').innerHTML = '';
+  },
+
+  update(d) {
+    this.record(d);
+    const all = this.points();
+    this.today(all);
+    if (d.status === 'FAULT') return this.pause('Soil sensor fault. Moisture cannot be trusted.', 'Check the sensor');
+    if (!all.length) return this.pause('No timed readings yet.', 'Waiting for data');
+    const last = all[all.length - 1];
+    if (Date.now() / 1000 - last.t > this.OLD) return this.pause('Readings are out of date. Current conditions are unknown.', 'Check device power and Wi-Fi');
+
+    const win = all.filter(p => last.t - p.t <= this.WINDOW);
+    const span = (last.t - win[0].t) / 3600;
+    const th = AlertEngine.thresholdsFromUI();
+    const over = last.m >= th.thMoistureDanger || (last.ti || 0) >= th.thTiltDanger;
+    if (win.length < 5 || span < 1 / 3) {
+      this.pause(over ? 'Already above a danger threshold.' : 'Collecting data. A trend needs at least 20 minutes.', `${win.length} reading${win.length === 1 ? "" : "s"} so far`);
+      if (over) $('olHead').className = 'ol-head danger';
+      return;
+    }
+
+    const m = this.fit(win, 'm'), t = this.fit(win, 'ti');
+    const reach = Math.min(12, span * 2); // never look further than twice the data we have
+    const dir = (v, dead) => v > dead ? 1 : v < -dead ? -1 : 0;
+    const md = dir(m.slope, 0.5), td = dir(t.slope, 0.2);
+    const eta = (f, dirn, limit) => (dirn > 0 && f.now < limit) ? (limit - f.now) / f.slope : Infinity;
+    const crossing = (label, f, dirn, warn, danger, unit) => {
+      if (f.now >= danger) return [label, 'Above danger level now'];
+      const toWarn = f.now < warn;
+      const limit = toWarn ? warn : danger, h = eta(f, dirn, limit);
+      const name = `${toWarn ? 'warning' : 'danger'} (${limit}${unit})`;
+      return [label, h <= reach ? `${name} in about ${fmtDur(h * 3600)}` : `No ${name.split(' ')[0]} crossing seen in next ${fmtDur(reach * 3600)}`];
+    };
+
+    const list = [1, 3, 6].filter(h => h <= reach).map(h => {
+      const band = m.err * (1 + h / span);
+      const lo = clamp(m.now + m.slope * h - band, 0, 100), hi = clamp(m.now + m.slope * h + band, 0, 100);
+      return [`Moisture in ${h} h`, lo.toFixed(0) === hi.toFixed(0) ? `about ${lo.toFixed(0)}%` : `${lo.toFixed(0)} to ${hi.toFixed(0)}%`];
+    });
+    if (!list.length) list.push(['Hourly projection', 'Needs 30 minutes of data']);
+    list.push(crossing('Moisture', m, md, th.thMoistureWarn, th.thMoistureDanger, '%'));
+    list.push(crossing('Tilt', t, td, th.thTiltWarn, th.thTiltDanger, '°'));
+    this.rows('olNext', list);
+
+    const word = ['falling', 'steady', 'rising'];
+    const rate = md ? ` (${m.slope > 0 ? '+' : ''}${m.slope.toFixed(1)} points per hour)` : '';
+    const soonest = Math.min(eta(m, md, th.thMoistureDanger), eta(t, td, th.thTiltDanger));
+    let text = `Moisture is ${word[md + 1]}${rate}; tilt is ${word[td + 1]}.`, cls = '';
+    if (over) { text = 'Above a danger threshold now. ' + text; cls = 'danger'; }
+    else if (soonest <= reach) { text = `Danger level possible in about ${fmtDur(soonest * 3600)}. ` + text; cls = 'danger'; }
+    else if (md > 0 || td > 0 || last.m >= th.thMoistureWarn || (last.ti || 0) >= th.thTiltWarn) { text = 'Keep watching. ' + text; cls = 'warn'; }
+    this.head(text, cls);
+
+    const conf = span >= 3 && win.length >= 12 && m.err < 3 ? 'Higher' : span >= 1 && m.err < 6 ? 'Moderate' : 'Low';
+    $('olConf').textContent = conf + ' confidence';
+    this.draw(win, m, span, Math.min(6, reach), th.thMoistureDanger);
+  },
+
+  draw(win, m, span, ahead, danger) {
+    const total = span + ahead, t0 = win[0].t;
+    const x = (h) => (h / total * 100).toFixed(2), y = (v) => (95 - clamp(v, 0, 100) * 0.9).toFixed(2);
+    const line = win.map((p, i) => `${i ? 'L' : 'M'}${x((p.t - t0) / 3600)} ${y(p.m)}`).join('');
+    const end = m.now + m.slope * ahead;
+    $('olChart').innerHTML =
+      `<line x1="0" x2="100" y1="${y(danger)}" y2="${y(danger)}" stroke="#b91c1c" opacity=".45"/>` +
+      `<line x1="${x(span)}" x2="${x(span)}" y1="0" y2="100" stroke="#cfd8d4"/>` +
+      `<path d="${line}" fill="none" stroke="#0f766e" stroke-width="2"/>` +
+      `<path d="M${x(span)} ${y(m.now)}L100 ${y(end)}" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 5"/>`;
+    $('olNote').textContent = `Based on ${win.length} readings over ${fmtDur(span * 3600)}. Solid: recorded moisture. Dashed: next ${fmtDur(ahead * 3600)}. Red line: danger level. A straight-line estimate, not a landslide forecast; rain can change it quickly.`;
+  }
+};
+
+/* ============================================================
    POLLER
    ============================================================ */
 function fingerprint(d) {
@@ -2932,6 +3124,7 @@ const Poller = {
     updateMotion(d, analysis);
     updateTelemetry(d);
     ingestHistory(src);
+    Outlook.update(d);
     AlertEngine.process(d, analysis);
 
     setLiveStatus('live');
@@ -3149,6 +3342,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCharts();
   AlertEngine.init();
   CalendarView.init();
+  Outlook.init();
   bindUI();
 
   /* restore tab without scrolling */
